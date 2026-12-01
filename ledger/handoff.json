@@ -1,13 +1,15 @@
 {
   "active": {
     "candidate_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
-    "evidence": [],
+    "evidence": [
+      "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46704426615/attempts/1"
+    ],
     "fix_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
     "integration_base_sha": "bdbacf33789ef07ee747fbef912c849836e30fd1",
     "integration_merge_sha": "98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40",
     "issue": 1,
-    "next_action": "WDX-RFE-001 R1 exact candidate and verified PR attempt; next phase Validate; no staging or integration.",
-    "phase": "Validate",
+    "next_action": "WDX-RFE-001 R1 exact candidate and verified PR attempt; next phase Internal Auditor; no staging or integration.",
+    "phase": "Internal Auditor",
     "pull_request": 2,
     "version": "v0.0.0.1"
   },
