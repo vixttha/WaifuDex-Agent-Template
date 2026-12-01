@@ -31,6 +31,21 @@ jobs:
           ref: bdbacf33789ef07ee747fbef912c849836e30fd1
           path: product
           persist-credentials: false
+      - name: Checkout exact pristine Provenistem distribution source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: vixttha/Provenistem
+          ref: 5a34c56647466a446c5eda7efed8a97fecf262c3
+          path: prov-upstream
+          persist-credentials: false
+      - name: Checkout exact Code Stack upstream with required history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: vixttha/Code-Stack
+          ref: 5c42f75de16f16070280847dd01cb5983400732b
+          path: stack-upstream
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
           python-version: '3.12'
@@ -75,12 +90,12 @@ jobs:
                   fid,criterion=mapped[q]
                   assert f"[{fid}]" in link and description==criterion,(q,link,description,criterion)
           print("PASS: 16 ideas, 23 features, 147 criteria, 144 unique primary mappings, no delivery claims")
-      - name: Provenistem ordinary regressions
-        working-directory: catalog
+      - name: Provenistem pristine-distribution ordinary regressions
+        working-directory: prov-upstream/packages/provenistem
         run: python -m unittest discover -s tests -v
-      - name: Code Stack ordinary regressions
+      - name: Code Stack upstream ordinary regressions
         if: always()
-        working-directory: stack
+        working-directory: stack-upstream
         run: python -m unittest discover -s tools -p "test_*.py" -v
       - name: Exact-source native Code Stack review
         if: always()
