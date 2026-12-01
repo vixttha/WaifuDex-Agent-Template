@@ -1,0 +1,5 @@
+# WDX-FND-001 Revision 1 — Owner acceptance
+
+Owner explicitly accepted exact WDX-FND-001 Revision 1 and requested an exact implementation plan for WaifuDex v0.0.0.1 on 2026-12-01. Accepted design commit: f106f18df2bc911601fbc0aeebf50500ffe368ee. This is architecture and roadmap acceptance, not G1 implementation approval, installation activation or release. The original six documents are preserved byte-for-byte as historical proposal; their pending language is superseded only for acceptance of their design. Preserve WDX-REQ-001, WDX-STACK-001 and WDX-UCMS v1.0, 20 domains, 18 record types, 18 technical contracts, 18 planned skills, 12 forecast checkpoints, 150 primary mappings and 20 design condition mappings. No modification to criteria, version assignment, private data or source code.
+
+Next: [WDX-RFE-001 Revision 1](WDX-RFE-001-R1.md), W01 exact plan for separate review. Remaining L01 license/rights and R01 first usable-release scope are proposed decisions, not accepted by this message. No permission inferred for implementation or VIB claim. Same agent, public free runners, no advanced qualification, no main integration absent separate owner approval.
