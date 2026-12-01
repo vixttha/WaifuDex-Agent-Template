@@ -1,0 +1,49 @@
+name: WDX W01 native validation handoff
+on:
+  push:
+    branches: [verify/wdx-w01-native-validation-1]
+permissions: {}
+jobs:
+  advance:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3ed6d61fddc94eeb679345f6b8bde6c7b20a4348
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native Worker to Validate to Internal Auditor
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, pathlib, subprocess, sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import session, install
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          pin="3ed6d61fddc94eeb679345f6b8bde6c7b20a4348"
+          state=session.load(api,target,pin)
+          assert state["product_sha"]=="bdbacf33789ef07ee747fbef912c849836e30fd1" and state["handoff"]["active"]["phase"]=="Worker"
+          for phase, expected, extra in [
+              ("Worker","Validate",["--fix","09522e6463c91669c463e4d17c6a80f6921a0057","--candidate","09522e6463c91669c463e4d17c6a80f6921a0057","--pr","2"]),
+              ("Validate","Internal Auditor",["--evidence","https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46704426615/attempts/1"])
+          ]:
+              assert state["handoff"]["active"]["phase"]==phase
+              args=["--target",target,"--expected-sha",state["ref"],"advance","--issue","1","--note","WDX-RFE-001 R1 exact candidate and verified PR attempt; next phase "+expected+"; no staging or integration.",*extra]
+              subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+              state=session.load(api,target)
+              active=state["handoff"]["active"]
+              assert active["phase"]==expected and active["candidate_sha"]=="09522e6463c91669c463e4d17c6a80f6921a0057" and active["integration_merge_sha"]=="98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40" and active["integration_base_sha"]=="bdbacf33789ef07ee747fbef912c849836e30fd1"
+              print("WDX_NATIVE_PHASE "+json.dumps({"phase":expected,"installed_sha":state["ref"],"active":active}),flush=True)
