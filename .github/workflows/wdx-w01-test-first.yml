@@ -1,7 +1,7 @@
 name: WDX W01 ordinary test-first preparation
 on:
   push:
-    branches: [verify/wdx-w01-test-first-1]
+    branches: [verify/wdx-w01-test-first-recovery-1]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Execute each red then green in dependency order
         shell: python
         run: |
-          import json, os, pathlib, subprocess, sys, hashlib
+          import json, os, pathlib, subprocess, sys, hashlib, shutil
           root=pathlib.Path.cwd()
           payload=json.loads((root/"wdx-w01-payload.json").read_text(encoding="utf-8"))
           product=root/"product"
@@ -41,17 +41,64 @@ jobs:
               dest=product/path
               dest.parent.mkdir(parents=True,exist_ok=True)
               dest.write_bytes(content.encode("utf-8"))
-          def snapshot(label):
-              git("add","-A")
+          def names(*args):
+              raw=subprocess.check_output(["git","-C",str(product),*args])
+              return set(raw.decode("utf-8").split("\0"))-{""}
+          def tracked():
+              return names("ls-files","-z")
+          def test(bytecode=False):
+              env=dict(os.environ)
+              env.pop("PYTHONPYCACHEPREFIX",None)
+              if bytecode:
+                  env.pop("PYTHONDONTWRITEBYTECODE",None)
+              else:
+                  env["PYTHONDONTWRITEBYTECODE"]="1"
+              return subprocess.run([sys.executable,*([] if bytecode else ["-B"]),"-m","unittest","discover","-s","tests","-p","test_foundation.py","-v"],cwd=product,capture_output=True,text=True,encoding="utf-8",env=env)
+          # Reproduce the original harness defect using only disposable runner data.
+          first=payload["stages"][0]
+          write("tests/test_foundation.py",first["tests"])
+          git("add","-A")
+          git("commit","-m","diagnostic red")
+          red=test(bytecode=True)
+          assert red.returncode==1
+          for path,content in first["files"].items():
+              write(path,content)
+          git("add","-A")
+          expected={"README.md","tests/test_foundation.py"}|set(first["files"])
+          unexpected=tracked()-expected
+          print("WDX_UNEXPECTED_PATHS",json.dumps(sorted(unexpected)),flush=True)
+          assert unexpected and all(x.startswith("tests/__pycache__/") and x.endswith(".pyc") for x in unexpected), "diagnosis does not match cache hypothesis"
+          git("commit","-m","diagnostic original green tree")
+          original_green=test(bytecode=True)
+          assert original_green.returncode==1 and "FAIL: test_independent_foundation" in original_green.stderr, "original failure not reproduced"
+          print("WDX_DIAGNOSIS", "original scope rejection reproduced",flush=True)
+          # Reset only this fresh disposable checkout; no remote ref or user file changes.
+          git("reset","--hard",payload["baseline"])
+          cache=product/"tests"/"__pycache__"
+          if cache.exists():
+              shutil.rmtree(cache)
+          assert tracked()=={"README.md"}
+          assert not names("ls-files","--others","--exclude-standard","-z")
+          allowed={"README.md"}
+          def snapshot(label,changed):
+              allowed.update(changed)
+              extra=names("ls-files","--others","--exclude-standard","-z")-allowed
+              ignored=names("ls-files","--others","--ignored","--exclude-standard","-z")
+              if extra or ignored:
+                  print("WDX_SCOPE_UNEXPECTED",json.dumps(sorted(extra|ignored)),flush=True)
+                  raise AssertionError("unexpected generated or untracked paths")
+              git("add","--",*sorted(changed))
+              actual=tracked()
+              if actual!=allowed:
+                  print("WDX_SCOPE_UNEXPECTED",json.dumps(sorted(actual-allowed)), "missing",json.dumps(sorted(allowed-actual)),flush=True)
+                  raise AssertionError("tracked paths differ from work-package scope")
               git("commit","-m",label)
               return git("rev-parse","HEAD^{tree}")
-          def test():
-              return subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-p","test_foundation.py","-v"],cwd=product,capture_output=True,text=True,encoding="utf-8")
           total=0
           for stage in payload["stages"]:
               wp=stage["wp"]
               write("tests/test_foundation.py",stage["tests"])
-              redtree=snapshot(wp+" test-first red")
+              redtree=snapshot(wp+" test-first red",{"tests/test_foundation.py"})
               red=test()
               print(wp,"RED",redtree,red.returncode,flush=True)
               print(red.stdout+red.stderr,flush=True)
@@ -60,7 +107,7 @@ jobs:
               assert red.returncode==1 and failures and set(failures)<=set(stage["new_tests"]), (wp,failures)
               for path,content in stage["files"].items():
                   write(path,content)
-              greentree=snapshot(wp+" implementation green")
+              greentree=snapshot(wp+" implementation green",set(stage["files"]))
               green=test()
               print(wp,"GREEN",greentree,green.returncode,flush=True)
               print(green.stdout+green.stderr,flush=True)
