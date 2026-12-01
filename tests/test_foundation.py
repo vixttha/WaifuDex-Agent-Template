@@ -150,3 +150,42 @@ class FoundationTests(unittest.TestCase):
         self.assertIn("Layers 1–3 only", doc)
         self.assertIn("Layer 4 CLI and Layer 5 MCP deferred", doc)
         self.assertFalse(any(p.startswith(("cli/", "mcp/", "src/")) for p, _ in tracked_entries()))
+
+    def test_manifest_example(self):
+        self.example("install-manifest.example.json")
+
+    def test_configuration_example(self):
+        self.example("configuration.example.json")
+
+    def test_handoff_example(self):
+        self.example("handoff.example.json")
+
+    def test_receipt_example(self):
+        self.example("receipt.example.json")
+
+    def test_public_boundary(self):
+        ignore = self.required(".gitignore").splitlines()
+        for rule in ("/private-collection/", "/collection/", "/state/", "/exports/", "/backups/", "/staging/", "/receipts/", "/preferences/", "/dist/", "/node_modules/", ".env*", "*.key", "*.pem", "__pycache__/"):
+            self.assertIn(rule, ignore)
+        self.assertEqual(validate_public_paths([p for p, _ in tracked_entries()]), [])
+
+    def test_duplicate_json_keys(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "synthetic.json"
+            for raw in (b'{"example_only":true,"example_only":false}', b'{"x":NaN}', b'[]', b'\xef\xbb\xbf{}', b'\xff'):
+                p.write_bytes(raw)
+                with self.assertRaisesRegex(ValueError, "^invalid_json$"):
+                    read_json_strict(p)
+
+    def test_example_negative(self):
+        for name, original in EXAMPLES.items():
+            if name == "capability-catalog.example.json":
+                continue
+            for changed in ({**original, "example_only": False}, {**original, "schema_version": True}, {**original, "credential": "SYNTHETIC_NOT_A_SECRET"}):
+                self.assertEqual(validate_example(name, changed), ["invalid_example"])
+        for name, key, value in (("install-manifest.example.json", "installation_id", "synthetic-live"), ("configuration.example.json", "enabled", True), ("handoff.example.json", "active", {"synthetic": True}), ("receipt.example.json", "outcome", "success")):
+            self.assertEqual(validate_example(name, {**EXAMPLES[name], key: value}), ["invalid_example"])
+
+    def test_private_path_negative(self):
+        for name in ("private-collection/records/demo.json", "assets/demo.png", "state/demo.json", ".env", "credentials.pem", "unexpected.md", "../README.md", "/README.md", "C:/README.md", "templates\\handoff.example.json"):
+            self.assertIn("prohibited_path", validate_public_paths([name]))
