@@ -240,3 +240,24 @@ class FoundationTests(unittest.TestCase):
             item = deepcopy(EXAMPLES[name])
             item["capabilities"][0][key] = value
             self.assertEqual(validate_example(name, item), ["invalid_example"])
+
+    def test_exact_scope(self):
+        self.assertEqual(validate_scope(tracked_entries(), PATHS), [])
+        self.assertEqual(subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", BASE, "HEAD"]).returncode, 0)
+        changes = git("diff", "--name-status", "--no-renames", BASE, "HEAD").decode("utf-8").splitlines()
+        expected = {"M\tREADME.md"} | {"A\t" + p for p in PATHS - {"README.md"}}
+        self.assertEqual(set(changes), expected)
+
+    def test_workflow_contract(self):
+        doc = self.required(".github/workflows/foundation.yml")
+        for phrase in ("name: WaifuDex foundation", "branches: ['work/wdx-w01-issue-*', main]", "pull_request:", "branches: [main]", "workflow_dispatch:", "contents: read", "os: [ubuntu-latest, windows-latest]", "fail-fast: false", "timeout-minutes: 10", "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405", "persist-credentials: false", "fetch-depth: 0", 'actual == os.environ["GITHUB_SHA"]', "WDX_TESTED_SHA", '"unittest", "discover"', "check=True"):
+            self.assertIn(phrase, doc)
+        for banned in ("contents: write", "pull_request_target", "schedule:", "secrets.", "upload-artifact", "pip install", "npm install"):
+            self.assertNotIn(banned, doc)
+
+    def test_scope_negative(self):
+        baseline = [(p, "100644") for p in sorted(PATHS)]
+        self.assertEqual(validate_scope(baseline, PATHS), [])
+        for bad in ([("extra.md", "100644")], [("README.md", "120000")], [("README.md", "160000")], [("readme.md", "100644")], [("../README.md", "100644")], [("/README.md", "100644")]):
+            self.assertTrue(validate_scope(baseline + bad, PATHS))
+        self.assertIn("scope_mismatch", validate_scope(baseline[:-1], PATHS))
