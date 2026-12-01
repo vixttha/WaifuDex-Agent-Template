@@ -1,0 +1,18 @@
+{
+  "example_only": true,
+  "schema_version": 1,
+  "outcome": "not_run",
+  "operation_id": null,
+  "capability_id": null,
+  "source_sha": null,
+  "target_sha": null,
+  "tested_sha": null,
+  "run_id": null,
+  "attempt": null,
+  "jobs": [],
+  "artifacts": [],
+  "actual_effects": [],
+  "limitations": [
+    "synthetic example; no operation executed"
+  ]
+}

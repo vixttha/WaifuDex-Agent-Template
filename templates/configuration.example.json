@@ -1,0 +1,11 @@
+{
+  "example_only": true,
+  "schema_version": 1,
+  "enabled": false,
+  "agent_name": null,
+  "persona": null,
+  "mode": "advisory",
+  "allowed_operations": [],
+  "allowed_providers": [],
+  "collection_binding": null
+}
