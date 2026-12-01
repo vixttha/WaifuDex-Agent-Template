@@ -1,18 +1,25 @@
 {
-  "active": {
-    "candidate_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
-    "evidence": [
-      "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46704426615/attempts/1"
-    ],
-    "fix_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
-    "integration_base_sha": "bdbacf33789ef07ee747fbef912c849836e30fd1",
-    "integration_merge_sha": "98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40",
-    "issue": 1,
-    "next_action": "WDX-RFE-001 R1 Internal Auditor complete at W01 foundation scope: AC01-AC20 supported; 19 exact files/modes and approved license bytes reviewed; all five RED/GREEN stages, 25 tests each on Ubuntu/Windows candidate and identical PR preview, exact checkout logs verified; CodeRabbit exact candidate success, no actionable comments. Static/synthetic only, no live adopter/runtime qualification. Standard advisory requires owner-approved staged scope; no staging yet. Owner decision required; no merge, release or next checkpoint.",
-    "phase": "Head",
-    "pull_request": 2,
-    "version": "v0.0.0.1"
-  },
-  "history": [],
+  "active": null,
+  "history": [
+    {
+      "decision": "Owner approved exact WDX-RFE-001 R1 candidate 09522e6463c91669c463e4d17c6a80f6921a0057 and native staging of issue #1 on PR #2 plus ordinary Standard advisory validation on 2026-12-01; accepts W01 static/synthetic limitations; no merge, release, tag, closure, upgrade, scheduling or next version.",
+      "disposition": "staged",
+      "handoff": {
+        "candidate_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
+        "evidence": [
+          "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46704426615/attempts/1"
+        ],
+        "fix_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
+        "integration_base_sha": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+        "integration_merge_sha": "98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40",
+        "issue": 1,
+        "next_action": "WDX-RFE-001 R1 Internal Auditor complete at W01 foundation scope: AC01-AC20 supported; 19 exact files/modes and approved license bytes reviewed; all five RED/GREEN stages, 25 tests each on Ubuntu/Windows candidate and identical PR preview, exact checkout logs verified; CodeRabbit exact candidate success, no actionable comments. Static/synthetic only, no live adopter/runtime qualification. Standard advisory requires owner-approved staged scope; no staging yet. Owner decision required; no merge, release or next checkpoint.",
+        "phase": "Head",
+        "pull_request": 2,
+        "version": "v0.0.0.1"
+      },
+      "merged_sha": null
+    }
+  ],
   "schema_version": 1
 }

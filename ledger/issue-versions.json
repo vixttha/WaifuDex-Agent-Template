@@ -24,7 +24,7 @@
         "Ordinary hosted Ubuntu and Windows verification executes the full foundation suite at the actual tested SHA, without private fixtures, external peers or write credentials."
       ],
       "issue": 1,
-      "state": "in_progress",
+      "state": "staged",
       "version": "v0.0.0.1"
     }
   ],
