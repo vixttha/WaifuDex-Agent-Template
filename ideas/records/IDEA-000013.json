@@ -8,7 +8,7 @@
     "created_by": "joint",
     "source": "Public-safe product requirements synthesis, 2026-12-01; five owner-approved master directions; detailed record pending catalog acceptance."
   },
-  "lifecycle_status": "captured",
+  "lifecycle_status": "adopted",
   "implementation_status": "not_planned",
   "testing": {
     "status": "untested"
@@ -21,5 +21,10 @@
   "benefits": [],
   "risks": [],
   "related_ideas": [],
-  "evidence": []
+  "evidence": [],
+  "decision": {
+    "decided_by": "owner",
+    "decided_at": "2026-12-01T16:01:16Z",
+    "reason": "Owner accepted all five master product directions without exceptions and authorized completing the final requirements review and catalog freeze on 2026-12-01. Adopt direction only; no implementation, release or priority assignment."
+  }
 }
