@@ -1,0 +1,72 @@
+name: WDX W01 ordinary test-first preparation
+on:
+  push:
+    branches: [verify/wdx-w01-test-first-1]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact control revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout product baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bdbacf33789ef07ee747fbef912c849836e30fd1
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Execute each red then green in dependency order
+        shell: python
+        run: |
+          import json, os, pathlib, subprocess, sys, hashlib
+          root=pathlib.Path.cwd()
+          payload=json.loads((root/"wdx-w01-payload.json").read_text(encoding="utf-8"))
+          product=root/"product"
+          assert subprocess.check_output(["git","-C",str(product),"rev-parse","HEAD"],text=True).strip()==payload["baseline"]
+          def git(*args):
+              return subprocess.check_output(["git","-C",str(product),*args],text=True).strip()
+          git("config","user.name","WaifuDex verification")
+          git("config","user.email","waifudex-verification@users.noreply.github.com")
+          git("config","core.autocrlf","false")
+          def write(path,content):
+              dest=product/path
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(content.encode("utf-8"))
+          def snapshot(label):
+              git("add","-A")
+              git("commit","-m",label)
+              return git("rev-parse","HEAD^{tree}")
+          def test():
+              return subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-p","test_foundation.py","-v"],cwd=product,capture_output=True,text=True,encoding="utf-8")
+          total=0
+          for stage in payload["stages"]:
+              wp=stage["wp"]
+              write("tests/test_foundation.py",stage["tests"])
+              redtree=snapshot(wp+" test-first red")
+              red=test()
+              print(wp,"RED",redtree,red.returncode,flush=True)
+              print(red.stdout+red.stderr,flush=True)
+              import re
+              failures=re.findall(r"^(?:FAIL|ERROR): (test_[a-z_]+) ",red.stderr,re.M)
+              assert red.returncode==1 and failures and set(failures)<=set(stage["new_tests"]), (wp,failures)
+              for path,content in stage["files"].items():
+                  write(path,content)
+              greentree=snapshot(wp+" implementation green")
+              green=test()
+              print(wp,"GREEN",greentree,green.returncode,flush=True)
+              print(green.stdout+green.stderr,flush=True)
+              total+=len(stage["new_tests"])
+              assert green.returncode==0 and f"Ran {total} tests" in green.stderr
+              print("WDX_WP "+json.dumps({"wp":wp,"red_tree":redtree,"green_tree":greentree,"test_count":total,"red_failures":failures}),flush=True)
+          for name in ["LICENSE","NOTICE.md"]:
+              print("WDX_LICENSE "+json.dumps({"path":name,"sha256":hashlib.sha256((product/name).read_bytes()).hexdigest()}))
+          print("WDX_TDD_COMPLETE",git("rev-parse","HEAD^{tree}"),total)
