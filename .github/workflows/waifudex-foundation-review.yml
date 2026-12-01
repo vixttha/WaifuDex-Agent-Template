@@ -1,0 +1,99 @@
+name: WaifuDex foundation R1 native verification
+on:
+  push:
+    branches: [verify/waifudex-foundation-r1-corrected]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact requirements candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a18622e919e3a7999163774d2b623131b077f725
+          path: catalog
+          persist-credentials: false
+      - name: Checkout exact Code Stack installation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8cf974b01c858c2c92b0acdd06bd708d13a65535
+          path: stack
+          persist-credentials: false
+      - name: Checkout exact product baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bdbacf33789ef07ee747fbef912c849836e30fd1
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native Provenistem record and index check
+        working-directory: catalog
+        run: python tools/library.py check
+      - name: Native context check
+        working-directory: catalog
+        run: python tools/library.py check --context
+      - name: Verify all 144 discovery questions and 147 criteria
+        shell: python
+        run: |
+          import json, pathlib, re, subprocess
+          root=pathlib.Path("catalog")
+          assert subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()=="a18622e919e3a7999163774d2b623131b077f725"
+          ideas=[json.loads(x.read_text(encoding="utf-8")) for x in sorted((root/"ideas/records").glob("IDEA-*.json"))]
+          features=[json.loads(x.read_text(encoding="utf-8")) for x in sorted((root/"features/records").glob("FEAT-*.json"))]
+          assert len(ideas)==16 and len(features)==23
+          ids={i["id"] for i in ideas}
+          assert len(ids)==16 and len({f["id"] for f in features})==23
+          assert sum(i["lifecycle_status"]=="adopted" for i in ideas)==15
+          assert [i["id"] for i in ideas if i["lifecycle_status"]=="parked"]==["IDEA-000015"]
+          assert all(i["implementation_status"]=="not_planned" and i["testing"]["status"]=="untested" and not i["evidence"] for i in ideas+features)
+          assert all(f["release_membership"]=="NOT_ASSERTED" and f["lifecycle_status"]=="proposed" and set(f["idea_ids"])<=ids for f in features)
+          criteria=[(f["id"],c) for f in features for c in f["acceptance_criteria"]]
+          assert len(criteria)==147
+          mapped={c.split(" — ",1)[0]:(fid,c.split(" — ",1)[1]) for fid,c in criteria}
+          assert len(mapped)==147
+          assert set(mapped)=={f"Q{q:03d}" for q in range(1,145) if q not in (137,143,144)}|{f"A{i}" for i in range(1,7)}
+          doc=(root/"context/PRODUCT-CATALOG-REVIEW-R1.md").read_text(encoding="utf-8")
+          rows=re.findall(r"^\| (Q\d{3}) \| (.*?) \| (.*?) \|$",doc,re.M)
+          assert len(rows)==144 and [q for q,_,_ in rows]==[f"Q{i:03d}" for i in range(1,145)]
+          for q,link,description in rows:
+              if q in ("Q137","Q143","Q144"):
+                  assert link=="Cross-cutting"
+              else:
+                  fid,criterion=mapped[q]
+                  assert f"[{fid}]" in link and description==criterion,(q,link,description,criterion)
+          print("PASS: 16 ideas, 23 features, 147 criteria, 144 unique primary mappings, no delivery claims")
+      - name: Provenistem ordinary regressions
+        working-directory: catalog
+        run: python -m unittest discover -s tests -v
+      - name: Code Stack ordinary regressions
+        working-directory: stack
+        run: python -m unittest discover -s tools -p "test_*.py" -v
+      - name: Exact-source native Code Stack review
+        shell: python
+        run: |
+          import json,pathlib,subprocess
+          for name,expected in [("stack","8cf974b01c858c2c92b0acdd06bd708d13a65535"),("product","bdbacf33789ef07ee747fbef912c849836e30fd1")]:
+              assert subprocess.check_output(["git","-C",name,"rev-parse","HEAD"],text=True).strip()==expected
+          pathlib.Path("goals.json").write_text("{\"goals\":[{\"component\":\"dashboard\",\"role\":\"browser\",\"need\":\"Portable offline interactive multi-view character dashboard, typed metadata interfaces, accessible navigation and theme controls.\"},{\"component\":\"build\",\"role\":\"javascript\",\"need\":\"Node.js build-time validation and packaging of modular sources and original binary assets into a self-contained HTML snapshot; no application server.\"}]}",encoding="utf-8")
+          pathlib.Path("approvals.json").write_text("[{\"component\":\"dashboard\",\"role\":\"browser\",\"language\":\"TypeScript\",\"action\":\"adopt\",\"reason\":\"Owner authorized technology freeze following Code Stack recommendation; statically typed dashboard logic compiled to browser JavaScript, with separate runtime data validation.\"}]",encoding="utf-8")
+          subprocess.run(["python","stack/tools/stack.py","--repo","product","--ref","bdbacf33789ef07ee747fbef912c849836e30fd1","--out","review-out","--project","WaifuDex-Agent-Template","--context","goals.json","--approve","approvals.json","--template-commit","5c42f75de16f16070280847dd01cb5983400732b"],check=True)
+      - name: Validate native output hashes and print public-safe receipts
+        shell: python
+        run: |
+          import pathlib,json,hashlib
+          p=pathlib.Path("review-out")
+          rec=json.loads((p/"receipt.json").read_text(encoding="utf-8"))
+          reg=json.loads((p/"code-stack.json").read_text(encoding="utf-8"))
+          assert rec["source_commit"]=="bdbacf33789ef07ee747fbef912c849836e30fd1" and rec["template_commit"]=="5c42f75de16f16070280847dd01cb5983400732b"
+          assert rec["package_version"]=="v0.0.3.2"
+          for f in ["REPORT.md","code-stack.json","receipt.json"]:
+              content=(p/f).read_bytes()
+              print("WDX_STACK_FILE "+json.dumps({"name":f,"content":content.decode("utf-8"),"sha256":hashlib.sha256(content).hexdigest()},ensure_ascii=True,separators=(",",":")))
