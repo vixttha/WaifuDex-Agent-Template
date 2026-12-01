@@ -1,7 +1,7 @@
 name: WDX W01 native VIB claim
 on:
   push:
-    branches: [verify/wdx-w01-native-claim-1]
+    branches: [verify/wdx-w01-native-claim-1-recovery]
 permissions: {}
 jobs:
   claim:
@@ -28,8 +28,17 @@ jobs:
         run: |
           import json, subprocess
           assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="97f11b9c79670a421815bda7c2d60aac407b6be2"
+          import os, sys, pathlib, hashlib
+          root=pathlib.Path.cwd().resolve()
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          assert manifest["source_sha"]=="8d9a6e0e173906ef47429991b7dd0aa10c230678"
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest, path
+          sys.path.insert(0,str(root))
           from tools import session, install
-          import os
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert pathlib.Path(install.__file__).resolve()==root/"tools/install.py"
+          print("Pinned package bytes and module origins verified")
           api=install.GitHub(os.environ["GH_TOKEN"])
           st=session.load(api, "vixttha/WaifuDex-Agent-Template", "97f11b9c79670a421815bda7c2d60aac407b6be2")
           assert st["product_sha"]=="bdbacf33789ef07ee747fbef912c849836e30fd1" and st["ledger"]["issues"]==[] and st["handoff"]["active"] is None
