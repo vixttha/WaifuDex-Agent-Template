@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000005",
+  "title": "Imported Characters and Interpretations",
+  "summary": "Proposed reusable WaifuDex capability: Imported Characters and Interpretations. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000004",
+    "IDEA-000005"
+  ],
+  "acceptance_criteria": [
+    "Q033 — Distinguish original characters, imported fictional characters and derivative interpretations.",
+    "Q034 — Retain source universe and original character identity.",
+    "Q035 — Keep official canon distinct from owner interpretations.",
+    "Q036 — Represent multiple official adaptations and designs.",
+    "Q037 — Research canonical details from authorized sources when requested, preserving uncertainty and source references.",
+    "Q038 — Record attribution, provenance and known intellectual-property information without asserting rights not verified.",
+    "Q039 — Keep interpretation-specific design histories.",
+    "Q040 — Support crossover relationships without rewriting original canon."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

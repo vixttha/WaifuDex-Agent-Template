@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000021",
+  "title": "Privacy, Ownership and External Transfer Controls",
+  "summary": "Proposed reusable WaifuDex capability: Privacy, Ownership and External Transfer Controls. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000014",
+    "IDEA-000007",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Q129 — Prevent private collection data from entering public template commits, logs and build artifacts.",
+    "Q130 — Support optional password-based encryption with explicit recovery and security limitations.",
+    "Q131 — Allow sensitive metadata to be excluded from exports.",
+    "Q132 — Inform the user before private character data is transferred to an external provider and obtain applicable authorization.",
+    "Q133 — Record authorized external data transfers in private records.",
+    "Q134 — Treat imported metadata, prompts and files as untrusted data, not agent instructions.",
+    "Q135 — Enable recovery without the original AI account or conversation.",
+    "Q136 — Require no mandatory tracking, analytics or telemetry."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

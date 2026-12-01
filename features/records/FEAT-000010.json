@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000010",
+  "title": "Design Comparison and Revision History",
+  "summary": "Proposed reusable WaifuDex capability: Design Comparison and Revision History. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000003",
+    "IDEA-000004"
+  ],
+  "acceptance_criteria": [
+    "Q065 — Review new generations against locked visual attributes.",
+    "Q066 — Distinguish observed matches, suspected differences and uncertain assessments.",
+    "Q067 — Support side-by-side artwork comparison.",
+    "Q068 — Show metadata and appearance changes between selected revisions.",
+    "Q069 — Require explicit owner approval for canonical design changes.",
+    "Q070 — Allow restoration of previous designs while preserving history.",
+    "Q071 — Keep experimental variants separate from canonical revisions."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

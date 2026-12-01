@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000004",
+  "title": "Universal Metadata Manager",
+  "summary": "Proposed reusable WaifuDex capability: Universal Metadata Manager. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000002"
+  ],
+  "acceptance_criteria": [
+    "Q025 — Define and validate registration-required metadata; exact mandatory field set requires separate approval.",
+    "Q026 — Distinguish confirmed, proposed, unknown and not-applicable fields.",
+    "Q027 — Support custom user-defined fields without corrupting standard fields.",
+    "Q028 — Maintain artwork metadata independently of character metadata.",
+    "Q029 — Associate metadata with supporting references or evidence.",
+    "Q030 — Support units of measure and multilingual metadata.",
+    "Q031 — Suggest missing values without automatically accepting them.",
+    "Q032 — Expose measurable metadata completeness with a documented denominator."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

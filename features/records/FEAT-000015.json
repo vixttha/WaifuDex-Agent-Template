@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000015",
+  "title": "Theme and Background Manager",
+  "summary": "Proposed reusable WaifuDex capability: Theme and Background Manager. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000009",
+    "IDEA-000008"
+  ],
+  "acceptance_criteria": [
+    "Q105 — Support page, collection and character-specific backgrounds.",
+    "Q106 — Allow themes to control typography, colors, borders, shadows and transparency.",
+    "Q107 — Provide a visual custom-theme editor.",
+    "Q108 — Support animated backgrounds with reduced-motion and static fallbacks.",
+    "Q109 — Provide background position, blur, brightness and opacity controls.",
+    "Q110 — Retain multiple saved layout configurations.",
+    "Q111 — Import and export theme packages independently.",
+    "Q112 — Change interface appearance without modifying character records."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

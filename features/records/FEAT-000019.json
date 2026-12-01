@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000019",
+  "title": "Single-file HTML Packaging and Offline Editing",
+  "summary": "Proposed reusable WaifuDex capability: Single-file HTML Packaging and Offline Editing. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000008",
+    "IDEA-000007",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Q121 — Support editing a collection in HTML and explicitly exporting an updated HTML snapshot without promising self-rewriting files.",
+    "Q127 — Operate offline without required external services within supported viewer capabilities.",
+    "Q128 — Embed an independently extractable agent-readable data manifest.",
+    "Q142 — Produce a verifiable build and collection-integrity receipt.",
+    "A3 — Bundle modular source files and required assets into one portable HTML file; preserve the folder-to-single-file-HTML skill and original source/asset recovery."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

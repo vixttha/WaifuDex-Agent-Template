@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000003",
+  "title": "Character DNA, Fingerprints and Attribute Locks",
+  "summary": "Proposed reusable WaifuDex capability: Character DNA, Fingerprints and Attribute Locks. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000002",
+    "IDEA-000003",
+    "IDEA-000012"
+  ],
+  "acceptance_criteria": [
+    "Q017 — Preserve detailed canonical physical descriptions; exact required granularity remains a metadata-design decision.",
+    "Q018 — Support descriptive and numerical physical measurements.",
+    "Q019 — Represent facial and body anatomy separately.",
+    "Q020 — Represent color names, HEX values and reference swatches.",
+    "Q021 — Distinguish essential and optional visual characteristics.",
+    "Q022 — Support conditional attribute restrictions for particular outfits or styles.",
+    "Q023 — Represent prohibited design characteristics and report conflicts.",
+    "Q024 — Accommodate realistic, stylized, anime and nonhuman anatomy within the standard.",
+    "Q072 — Export a compact task-specific Character Fingerprint referencing approved identity data."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

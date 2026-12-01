@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000020",
+  "title": "Collection Integrity and Duplicate Detection",
+  "summary": "Proposed reusable WaifuDex capability: Collection Integrity and Duplicate Detection. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000013",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Q117 — Identify identical artwork using file fingerprints.",
+    "Q118 — Flag potential visually similar artwork or designs as review candidates, not automatic duplicates.",
+    "A4 — Detect missing or corrupted assets against a declared integrity inventory without silently deleting records."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

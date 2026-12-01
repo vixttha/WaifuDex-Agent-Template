@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000007",
+  "title": "Provider-Independent Generation Recipes",
+  "summary": "Proposed reusable WaifuDex capability: Provider-Independent Generation Recipes. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000006",
+    "IDEA-000012",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Q049 — Discover image-generation capabilities available and authorized in the current environment.",
+    "Q050 — Adapt instructions to the selected model without inventing supported parameters.",
+    "Q051 — Record available model parameters, seeds and reference inputs, marking missing data unknown.",
+    "Q052 — Report unavailable capabilities and limitations.",
+    "Q053 — Request permission before switching to an external provider.",
+    "Q054 — Support multiple generation candidates when authorized.",
+    "Q056 — Allow preferred generators without mandatory provider dependence."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

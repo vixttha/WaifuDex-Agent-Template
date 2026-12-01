@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000006",
+  "title": "Personality, Biography, Abilities and Worlds",
+  "summary": "Proposed reusable WaifuDex capability: Personality, Biography, Abilities and Worlds. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000005",
+    "IDEA-000001"
+  ],
+  "acceptance_criteria": [
+    "Q041 — Support independent reusable world records associated with multiple characters.",
+    "Q042 — Preserve personality, motivations and values.",
+    "Q043 — Represent biographies and chronological life events.",
+    "Q044 — Represent relationships among registered fictional characters.",
+    "Q045 — Represent powers, skills, weaknesses and limitations.",
+    "Q046 — Represent factions, locations, cultures and fictional history.",
+    "Q047 — Preserve dialogue and speech patterns.",
+    "Q048 — Keep alternative or conflicting storylines distinct from established canon."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

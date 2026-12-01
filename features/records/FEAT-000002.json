@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000002",
+  "title": "Guided Character Creation and Intake",
+  "summary": "Proposed reusable WaifuDex capability: Guided Character Creation and Intake. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000010",
+    "IDEA-000011"
+  ],
+  "acceptance_criteria": [
+    "Q009 — Support guided brainstorming and direct creative instructions.",
+    "Q010 — Allow multiple concept proposals before artwork generation.",
+    "Q011 — Support workflows suited to different character types.",
+    "Q012 — Resume unfinished creative sessions from retained state.",
+    "Q013 — Offer creative improvement suggestions without treating them as facts.",
+    "Q014 — Offer optional randomized creative suggestions.",
+    "Q015 — Accept descriptions, images, mood boards or specifications as creative input.",
+    "Q016 — Flag contradictory design requirements before generation."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

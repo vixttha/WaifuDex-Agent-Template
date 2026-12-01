@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000022",
+  "title": "Viewer Compatibility and Schema Evolution",
+  "summary": "Proposed reusable WaifuDex capability: Viewer Compatibility and Schema Evolution. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000008",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Q138 — Define an approved minimum browser capability profile.",
+    "Q139 — Verify ChatGPT HTML viewing independently from normal browser operation; report untested environments accurately.",
+    "Q140 — Detect disabled capabilities, unavailable storage and blocked downloads; provide honest fallback.",
+    "Q141 — Preserve older collections through compatible reads or explicit validated migration without silent data loss."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

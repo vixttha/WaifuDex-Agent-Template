@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000009",
+  "title": "Artwork Vault",
+  "summary": "Proposed reusable WaifuDex capability: Artwork Vault. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000007",
+    "IDEA-000013",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Q062 — Retain original-resolution artwork separately from derivatives and thumbnails.",
+    "Q063 — Classify artwork by usage such as portrait, concept, outfit or action.",
+    "Q064 — Support retention of rejected artwork in a separate category rather than automatic deletion."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

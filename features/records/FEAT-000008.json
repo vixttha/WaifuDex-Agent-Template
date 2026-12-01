@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000008",
+  "title": "Master Reference Manager",
+  "summary": "Proposed reusable WaifuDex capability: Master Reference Manager. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000002",
+    "IDEA-000003",
+    "IDEA-000012"
+  ],
+  "acceptance_criteria": [
+    "Q057 — Support an owner-approved primary master reference.",
+    "Q058 — Guide front, side and rear reference-sheet development.",
+    "Q059 — Maintain facial close-ups and expression sheets independently.",
+    "Q060 — Support approved references for different artistic styles.",
+    "Q061 — Distinguish reference authority levels and preserve approval provenance."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

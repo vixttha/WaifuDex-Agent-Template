@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000013",
+  "title": "Collection Intelligence",
+  "summary": "Search, classify and identify duplicate or similar assets while preserving owner authority.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Public-safe product requirements synthesis, 2026-12-01; five owner-approved master directions; detailed record pending catalog acceptance."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "collection"
+  ],
+  "benefits": [],
+  "risks": [],
+  "related_ideas": [],
+  "evidence": []
+}

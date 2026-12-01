@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000012",
+  "title": "WaifuDex Agent Operating Contract",
+  "summary": "Proposed reusable WaifuDex capability: WaifuDex Agent Operating Contract. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000010",
+    "IDEA-000011",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Q081 — Support creation, management, review and exploration modes.",
+    "Q082 — Recover unfinished work from persistent records within available permissions.",
+    "Q083 — Summarize current character development state.",
+    "Q084 — Suggest the next creative task without authorizing it.",
+    "Q085 — Support customizable agent name and personality.",
+    "Q086 — Distinguish creative suggestions from canonical facts.",
+    "Q087 — Permit only explicitly delegated routine tasks; require owner approval for identity changes.",
+    "Q088 — Keep multiple active character-development contexts isolated."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000011",
+  "title": "Reusable Design Libraries",
+  "summary": "Proposed reusable WaifuDex capability: Reusable Design Libraries. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000016",
+    "IDEA-000002"
+  ],
+  "acceptance_criteria": [
+    "Q073 — Reuse hairstyles, outfits, accessories, poses, expressions and other design elements across characters.",
+    "Q074 — Associate visual references with descriptive design records.",
+    "Q075 — Combine reusable design items into presets.",
+    "Q076 — Pin historical revisions of referenced library items.",
+    "Q077 — Represent anatomy compatibility restrictions.",
+    "Q078 — Group reusable designs into themed collections.",
+    "Q079 — Recommend compatible library items without automatically modifying characters.",
+    "Q080 — Preserve item prompts, metadata, attribution and revision history."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

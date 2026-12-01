@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000014",
+  "title": "Multipage Dashboard and Navigation",
+  "summary": "Proposed reusable WaifuDex capability: Multipage Dashboard and Navigation. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000008",
+    "IDEA-000009",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Q097 — Provide a configurable or approved landing page; exact default remains a design decision.",
+    "Q098 — Support artwork-focused and management-focused presentations; default emphasis remains open.",
+    "Q099 — Provide independently navigable character profiles.",
+    "Q100 — Support gallery, list and compact catalog views.",
+    "Q101 — Provide a character creation workspace.",
+    "Q102 — Allow comparison of selected characters or artwork revisions.",
+    "Q103 — Make global search accessible across dashboard views.",
+    "Q104 — Support responsive mobile, tablet and desktop layouts."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

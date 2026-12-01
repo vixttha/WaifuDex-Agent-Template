@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000001",
+  "title": "Character Registration",
+  "summary": "Proposed reusable WaifuDex capability: Character Registration. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000004",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Q001 — Assign a permanent non-recycled identity throughout a character lifecycle.",
+    "Q002 — Retain multiple names, aliases and nicknames.",
+    "Q003 — Represent explicit adult age and fictional species; keep unknowns distinct.",
+    "Q004 — Represent alternate-universe identity relationships without silently merging identities; identity policy remains a design choice.",
+    "Q005 — Support identifying symbols, signatures or emblems.",
+    "Q006 — Allow an identity to exist before visual design is complete.",
+    "Q007 — Represent major fictional lifetime changes without erasing prior states.",
+    "Q008 — Flag potential duplicate identities before registration; do not automatically merge."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000017",
+  "title": "Search, Filtering and Organization",
+  "summary": "Proposed reusable WaifuDex capability: Search, Filtering and Organization. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000013",
+    "IDEA-000008"
+  ],
+  "acceptance_criteria": [
+    "Q115 — Support custom tags and classifications.",
+    "Q116 — Support favorites, ratings and custom sorting.",
+    "A1 — Support metadata-based search and filtering across character and artwork records, consistent with global dashboard navigation."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

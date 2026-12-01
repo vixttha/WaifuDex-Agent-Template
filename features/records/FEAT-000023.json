@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000023",
+  "title": "Character Creation Journal",
+  "summary": "Proposed reusable WaifuDex capability: Character Creation Journal. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000004",
+    "IDEA-000010",
+    "IDEA-000011"
+  ],
+  "acceptance_criteria": [
+    "Q055 — Preserve unsuccessful generation attempts and lessons learned when requested.",
+    "A5 — Record creative reasoning, proposed and rejected concepts, selected designs and approval provenance; keep journal contents private.",
+    "A6 — Retain resumable character maturity and creative progress without requiring every metadata field to be complete."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

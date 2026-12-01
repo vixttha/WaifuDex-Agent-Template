@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000016",
+  "title": "Collection Storage and Recovery",
+  "summary": "Proposed reusable WaifuDex capability: Collection Storage and Recovery. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000014",
+    "IDEA-000007",
+    "IDEA-000013"
+  ],
+  "acceptance_criteria": [
+    "Q113 — Preserve separately recoverable structured collection sources and portable HTML snapshots; exact canonical storage policy requires design approval.",
+    "Q114 — Organize characters into multiple collections without duplicating original artwork.",
+    "Q119 — Support recoverable archive or trash behavior before permanent deletion.",
+    "Q120 — Support optional multiple snapshots when a large collection exceeds an approved budget."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

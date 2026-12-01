@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000013",
+  "title": "Portable Skills and Capability Discovery",
+  "summary": "Proposed reusable WaifuDex capability: Portable Skills and Capability Discovery. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "workflow",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000010",
+    "IDEA-000012",
+    "IDEA-000015"
+  ],
+  "acceptance_criteria": [
+    "Q089 — Provide portable agent instructions across compatible harnesses, including ChatGPT.com where capabilities permit.",
+    "Q090 — Define skill responsibility, inputs, outputs and verification.",
+    "Q091 — Load only relevant skills.",
+    "Q092 — Support independently installable additional skills.",
+    "Q093 — Represent available and unavailable environment capabilities.",
+    "Q094 — Provide a manual fallback when automated capabilities are unavailable.",
+    "Q095 — Preserve character identities during skill updates.",
+    "Q096 — Document future MCP extension boundary without implementing Layer 5."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000010",
+  "title": "Agent-Assisted Character Management",
+  "summary": "Teach a portable BNAI Layers 1–3 agent the full creative and management lifecycle.",
+  "kind": "product",
+  "origin": {
+    "created_by": "joint",
+    "source": "Public-safe product requirements synthesis, 2026-12-01; five owner-approved master directions; detailed record pending catalog acceptance."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "agent"
+  ],
+  "benefits": [],
+  "risks": [],
+  "related_ideas": [],
+  "evidence": []
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000007",
+  "title": "Portable Character Packages",
+  "summary": "Transfer selected character assets, metadata and AI-ready context without unrelated data.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Public-safe product requirements synthesis, 2026-12-01; five owner-approved master directions; detailed record pending catalog acceptance."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "portability"
+  ],
+  "benefits": [],
+  "risks": [],
+  "related_ideas": [],
+  "evidence": []
+}

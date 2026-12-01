@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000018",
+  "title": "Character Import and Selective Export",
+  "summary": "Proposed reusable WaifuDex capability: Character Import and Selective Export. Scope is defined by the review criteria; no delivery claim.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000007",
+    "IDEA-000011",
+    "IDEA-000014",
+    "IDEA-000012"
+  ],
+  "acceptance_criteria": [
+    "Q122 — Export individual original images byte-for-byte.",
+    "Q123 — Export complete structured character packages.",
+    "Q124 — Allow selective metadata and reference inclusion in AI-ready exports.",
+    "Q125 — Import external images and propose metadata without silent acceptance.",
+    "Q126 — Validate imported packages before mutating a collection.",
+    "A2 — An AI-ready export includes selected identity, visual DNA, instructions and reference artwork without unrelated characters."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}
