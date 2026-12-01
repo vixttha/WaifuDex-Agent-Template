@@ -1,0 +1,51 @@
+name: WDX W01 native auditor return to Head
+on:
+  push:
+    branches: [verify/wdx-w01-native-head-1]
+permissions: {}
+jobs:
+  return-head:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1e50d5467f49e180081a9a1489172e15573541e4
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native audited return to Head
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os, sys, pathlib, json, hashlib, subprocess
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import session, install
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="1e50d5467f49e180081a9a1489172e15573541e4"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest, path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          before=session.load(api,target,"1e50d5467f49e180081a9a1489172e15573541e4")
+          a=before["handoff"]["active"]
+          assert a["phase"]=="Internal Auditor" and a["candidate_sha"]=="09522e6463c91669c463e4d17c6a80f6921a0057" and a["integration_merge_sha"]=="98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40" and a["integration_base_sha"]=="bdbacf33789ef07ee747fbef912c849836e30fd1"
+          assert before["ledger"]["issues"][0]["state"]=="in_progress"
+          note="WDX-RFE-001 R1 Internal Auditor complete at W01 foundation scope: AC01-AC20 supported; 19 exact files/modes and approved license bytes reviewed; all five RED/GREEN stages, 25 tests each on Ubuntu/Windows candidate and identical PR preview, exact checkout logs verified; CodeRabbit exact candidate success, no actionable comments. Static/synthetic only, no live adopter/runtime qualification. Standard advisory requires owner-approved staged scope; no staging yet. Owner decision required; no merge, release or next checkpoint."
+          args=["--target",target,"--expected-sha","1e50d5467f49e180081a9a1489172e15573541e4","advance","--issue","1","--note",note]
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          after=session.load(api,target)
+          expected={**a,"phase":"Head","next_action":note}
+          assert after["handoff"]["active"]==expected and after["ledger"]==before["ledger"] and after["handoff"]["history"]==before["handoff"]["history"]
+          print("WDX_HEAD "+json.dumps({"installed_sha":after["ref"],"active":expected}),flush=True)
