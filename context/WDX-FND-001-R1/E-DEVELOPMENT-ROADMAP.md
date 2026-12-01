@@ -209,6 +209,6 @@ For each WP, Head reviews exact scope, immutable criterion wording, baseline, fi
 
 ## Remaining decisions before first implementation authorization
 
-- Accept exact WDX-FND-001 R1 technical naming, proposed limits, topology, capabilities and roadmap; finalize bounded W01 plan including license/notice, first checkpoint criteria and allowed paths.
+- Accept exact WDX-FND-001 R1 technical naming, proposed limits, topology, capabilities and roadmap; finalize bounded W01 plan including license/notice, first checkpoint criteria and allowed paths. Agree first usable-release scope and minimum acceptance policy before authorizing W01; W12 is the final evidence/readiness gate, not first definition of that target (Q137).
 - Subsequent checkpoints choose exact field leaf schema/profile, validator and version locks, migration algorithms, manifest transaction/decision binding rules; W02 schema review required before code. Bundler selection conditional, exact browser capability profile measured W10. Encryption KDF/format parameters reviewed W11. No fake dependencies or inferred host behavior.
 - Ordinary verification only; no real private data in public CI. Preserve no mandatory CLI/MCP, no paid runner, no multi-agent. Schedule HQ stays inactive.
