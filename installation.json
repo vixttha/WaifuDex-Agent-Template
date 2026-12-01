@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "package": "Schedule HQ",
+  "version": "v0.0.0.1",
+  "source_repository": "vixttha/schedule-HQ",
+  "source_commit": "e0f9e7acab71efa71fd4898625360966a5fa08a3",
+  "publication_record": "https://github.com/vixttha/schedule-HQ/blob/7b4575b42008f71c4c3a014bc6f23c0f1f89793d/publication/v0.0.0.1.json",
+  "target_repository": "vixttha/WaifuDex-Agent-Template",
+  "target_branch": "Schedule-HQ",
+  "target_baseline": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+  "enabled": false,
+  "profile": "published foundation, offline portable files; CI excluded; schedule.json remains upstream disabled template; dependencies.json retains historical upstream pins, not target bindings",
+  "source_files": {
+    "README.md": {
+      "sha": "85888b60bbe5c5f019af8a2a136713db8834d463",
+      "mode": "100644"
+    },
+    "TASKS.md": {
+      "sha": "c23987f4ea2bf68d0f123fd7da2126ef5ac54035",
+      "mode": "100644"
+    },
+    "WORKFLOW.md": {
+      "sha": "be4c38a3a82d94366bb657032a16157c4b317ac8",
+      "mode": "100644"
+    },
+    "dashboard.html": {
+      "sha": "57e4bad445e2b98b86f19fa0c411be96043d0e82",
+      "mode": "100644"
+    },
+    "dependencies.json": {
+      "sha": "18a0fa9f7d1ac2ee27f84cea8f755e453a7c78c4",
+      "mode": "100644"
+    },
+    "examples/receipt.json": {
+      "sha": "b52eb57942619d0da9d08feb5304601de4d98fcb",
+      "mode": "100644"
+    },
+    "schedule.json": {
+      "sha": "e2e542f52ab9548ced44897fe4102f08c07d1dfe",
+      "mode": "100644"
+    },
+    "tests/test_contract.py": {
+      "sha": "67e997face9d8a74f46f5ea01b43f81c783716f1",
+      "mode": "100644"
+    },
+    "tools/check.py": {
+      "sha": "010946efce86cd2129dbfd059eaf97fa8fe29b04",
+      "mode": "100644"
+    }
+  }
+}
