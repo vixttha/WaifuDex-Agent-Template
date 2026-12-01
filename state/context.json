@@ -1,0 +1,14 @@
+{
+  "goals": [
+    {
+      "component": "dashboard",
+      "role": "browser",
+      "need": "Portable offline interactive multi-view character dashboard, typed metadata interfaces, accessible navigation and theme controls."
+    },
+    {
+      "component": "build",
+      "role": "javascript",
+      "need": "Node.js build-time validation and packaging of modular sources and original binary assets into a self-contained HTML snapshot; no application server."
+    }
+  ]
+}

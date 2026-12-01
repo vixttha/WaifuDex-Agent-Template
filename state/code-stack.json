@@ -1,0 +1,362 @@
+{
+  "approved_decisions": [
+    {
+      "action": "adopt",
+      "approved_at_source": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+      "approved_evidence": "da4275983a61997b105e7220e9af1b2895dc2e2c8338bb03105b943731692647",
+      "component": "dashboard",
+      "language": "TypeScript",
+      "reason": "Owner authorized technology freeze following Code Stack recommendation; statically typed dashboard logic compiled to browser JavaScript, with separate runtime data validation.",
+      "role": "browser",
+      "status": "current"
+    }
+  ],
+  "catalog": {
+    "compared_profiles": [
+      "JavaScript",
+      "TypeScript"
+    ],
+    "inventory_labels": [
+      "Assembly",
+      "Batch",
+      "C",
+      "C#",
+      "C++",
+      "CUDA C++",
+      "Clojure",
+      "ClojureScript",
+      "Cython",
+      "D",
+      "Dart",
+      "Elixir",
+      "Erlang",
+      "F#",
+      "Fortran",
+      "GDScript",
+      "GLSL",
+      "Go",
+      "HLSL",
+      "Haskell",
+      "Haxe",
+      "ISPC",
+      "Java",
+      "JavaScript",
+      "Julia",
+      "Kotlin",
+      "Lua",
+      "Metal Shading Language",
+      "Nim",
+      "OCaml",
+      "OSL",
+      "Objective-C++",
+      "Odin",
+      "PHP",
+      "Perl",
+      "PowerShell",
+      "Python",
+      "R",
+      "Ruby",
+      "Rust",
+      "SQL",
+      "Scala",
+      "Shell",
+      "Solidity",
+      "Swift",
+      "SystemVerilog",
+      "TypeScript",
+      "VHDL",
+      "Visual Basic",
+      "WGSL",
+      "Zig"
+    ],
+    "profiles_outside_detected_roles": [
+      "C#",
+      "C++",
+      "Cython",
+      "Go",
+      "Java",
+      "Kotlin",
+      "PHP",
+      "Python",
+      "Ruby",
+      "Rust",
+      "Swift"
+    ]
+  },
+  "ci_definitions": [],
+  "components": [
+    {
+      "language_samples": {},
+      "languages": {},
+      "manifests": [],
+      "path": "build",
+      "roles": {
+        "javascript": []
+      }
+    },
+    {
+      "language_samples": {},
+      "languages": {},
+      "manifests": [],
+      "path": "dashboard",
+      "roles": {
+        "browser": []
+      }
+    }
+  ],
+  "evidence": {
+    "README.md": {
+      "blob": "efdb9c0ea17c2b63d125f00c74e26a02961ebe82",
+      "path": "README.md",
+      "url": "https://github.com/vixttha/WaifuDex-Agent-Template/blob/bdbacf33789ef07ee747fbef912c849836e30fd1/README.md"
+    }
+  },
+  "goals": [
+    {
+      "component": "dashboard",
+      "need": "Portable offline interactive multi-view character dashboard, typed metadata interfaces, accessible navigation and theme controls.",
+      "role": "browser"
+    },
+    {
+      "component": "build",
+      "need": "Node.js build-time validation and packaging of modular sources and original binary assets into a self-contained HTML snapshot; no application server.",
+      "role": "javascript"
+    }
+  ],
+  "inventory": {
+    "assets": [],
+    "formats": {
+      "Markdown": [
+        "README.md"
+      ]
+    },
+    "generated": [],
+    "languages": {},
+    "review_paths": [],
+    "vendored": []
+  },
+  "package_version": "v0.0.3.2",
+  "project": "WaifuDex-Agent-Template",
+  "recommendations": [
+    {
+      "benefit": "Checks JavaScript contracts statically and fits existing JavaScript tooling.",
+      "component": "build",
+      "cost": "Adds a type-checking and build configuration surface. Runtime boundary validation still matters.",
+      "evidence_fingerprint": "11df33b218dfe9907dee1ce6ccc115884f1866d0ea54e7d170820d9678cf2311",
+      "evidence_paths": [],
+      "goal": {
+        "component": "build",
+        "need": "Node.js build-time validation and packaging of modular sources and original binary assets into a self-contained HTML snapshot; no application server.",
+        "role": "javascript"
+      },
+      "language": "TypeScript",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "reason": "Candidate for the stated requirement. Confirm runtime, deployment and compatibility in a small pilot.",
+      "role": "javascript",
+      "verdict": "adopt"
+    },
+    {
+      "benefit": "Runs in web browsers and can share code with JavaScript tooling.",
+      "component": "build",
+      "cost": "Plain JavaScript needs separate checks or annotations to catch type errors before execution.",
+      "evidence_fingerprint": "0e1420ea74912de7e80450d9712fb5df1ee141dbc76ed984ab6c270a777b6895",
+      "evidence_paths": [],
+      "goal": {
+        "component": "build",
+        "need": "Node.js build-time validation and packaging of modular sources and original binary assets into a self-contained HTML snapshot; no application server.",
+        "role": "javascript"
+      },
+      "language": "JavaScript",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "role": "javascript",
+      "verdict": "defer"
+    },
+    {
+      "benefit": "Checks JavaScript contracts statically and fits existing JavaScript tooling.",
+      "component": "dashboard",
+      "cost": "Adds a type-checking and build configuration surface. Runtime boundary validation still matters.",
+      "evidence_fingerprint": "da4275983a61997b105e7220e9af1b2895dc2e2c8338bb03105b943731692647",
+      "evidence_paths": [],
+      "goal": {
+        "component": "dashboard",
+        "need": "Portable offline interactive multi-view character dashboard, typed metadata interfaces, accessible navigation and theme controls.",
+        "role": "browser"
+      },
+      "language": "TypeScript",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "reason": "Candidate for the stated requirement. Confirm runtime, deployment and compatibility in a small pilot.",
+      "role": "browser",
+      "verdict": "adopt"
+    },
+    {
+      "benefit": "Runs in web browsers and can share code with JavaScript tooling.",
+      "component": "dashboard",
+      "cost": "Plain JavaScript needs separate checks or annotations to catch type errors before execution.",
+      "evidence_fingerprint": "99196c8a5ed6ea281f153b5bac757f8d65ff6411a80c74bf5ea32532d09fe201",
+      "evidence_paths": [],
+      "goal": {
+        "component": "dashboard",
+        "need": "Portable offline interactive multi-view character dashboard, typed metadata interfaces, accessible navigation and theme controls.",
+        "role": "browser"
+      },
+      "language": "JavaScript",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "role": "browser",
+      "verdict": "defer"
+    }
+  ],
+  "refresh": {
+    "changed_paths": [],
+    "previous_commit": null,
+    "recommendations_for_review": [],
+    "state": "initial"
+  },
+  "schema_version": 3,
+  "source_commit": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+  "source_ref": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+  "source_repository": "vixttha/WaifuDex-Agent-Template",
+  "technology_discovery": {
+    "coverage": [
+      {
+        "category": "programming_language",
+        "detectors": [
+          "inventory"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "framework",
+        "detectors": [
+          "python",
+          "javascript",
+          "rust",
+          "go"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "runtime",
+        "detectors": [
+          "python",
+          "javascript",
+          "rust",
+          "go"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "library",
+        "detectors": [
+          "python",
+          "javascript",
+          "rust",
+          "go"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "database",
+        "detectors": [],
+        "status": "reserved"
+      },
+      {
+        "category": "application_engine",
+        "detectors": [
+          "godot",
+          "unity",
+          "blender"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "data_format",
+        "detectors": [
+          "inventory"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "build_system",
+        "detectors": [
+          "manifest",
+          "python",
+          "javascript",
+          "rust",
+          "go",
+          "tooling"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "communication_protocol",
+        "detectors": [],
+        "status": "reserved"
+      },
+      {
+        "category": "development_tooling",
+        "detectors": [
+          "python",
+          "javascript",
+          "rust",
+          "go",
+          "ci",
+          "tooling"
+        ],
+        "status": "supported"
+      },
+      {
+        "category": "deployment_technology",
+        "detectors": [
+          "tooling"
+        ],
+        "status": "supported"
+      }
+    ],
+    "diagnostics": [],
+    "limitations": [
+      "Static pinned source signals only; runtime and installed versions unknown.",
+      "Direct supported declarations only; no transitive or lockfile resolution.",
+      "Unmatched packages have unknown classification; reserved categories have no detectors.",
+      "Inherited ownership and component conventions are bounded; presence is not proof of use.",
+      "Names and version constraints use bounded grammar; do not place secrets in names or paths.",
+      "Limits: 256 KiB per manifest, 32 levels, 16384 nodes, 2048 manifests, 16384 observations, 2048 diagnostics."
+    ],
+    "schema_version": 1,
+    "technologies": [
+      {
+        "category": "data_format",
+        "component": ".",
+        "dependency_scope": null,
+        "ecosystem": null,
+        "evidence": [
+          {
+            "blob": "efdb9c0ea17c2b63d125f00c74e26a02961ebe82",
+            "classification": "observed",
+            "declared_constraint": null,
+            "locator": "inherited-formats",
+            "path": "README.md",
+            "source_commit": "bdbacf33789ef07ee747fbef912c849836e30fd1"
+          }
+        ],
+        "installed_version": null,
+        "name": "Markdown",
+        "runtime_verified": false,
+        "runtime_version": null,
+        "technology_id": "format:markdown"
+      }
+    ]
+  },
+  "template_version": "v0.0.3",
+  "tooling": [],
+  "tracked_entries": 1
+}

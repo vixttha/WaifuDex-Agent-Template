@@ -1,0 +1,19 @@
+{
+  "evidence_paths_bound": 1,
+  "external_links_fetched": 0,
+  "outputs_sha256": {
+    "REPORT.md": "5b184c1a3ebdcd5eaeb4f88130493490d1f5174dc888ec349eab366ac3ee9f69",
+    "code-stack.json": "d7b57d0052a2fbdf5e7bbcb19ed7b240a9d497685ab4a8488ef330d160685b74"
+  },
+  "package_version": "v0.0.3.2",
+  "receipt_version": 1,
+  "recommendations": 4,
+  "result": "pass",
+  "runtime_validated": false,
+  "source_commit": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+  "source_ref": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+  "source_repository": "vixttha/WaifuDex-Agent-Template",
+  "template_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+  "template_version": "v0.0.3",
+  "tracked_entries": 1
+}
