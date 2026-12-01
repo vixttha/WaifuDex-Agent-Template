@@ -1,0 +1,74 @@
+name: WDX W01 native stage and Standard advisory
+on:
+  push:
+    branches: [verify/wdx-w01-native-stage-standard-1]
+permissions: {}
+jobs:
+  stage:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 36f774d6fe13f8335d5ad9a116939f02a285ed01
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Owner-approved native staging and exact Standard policy
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import hashlib, json, os, pathlib, subprocess, sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import install, session, standard
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="36f774d6fe13f8335d5ad9a116939f02a285ed01"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest, path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          state=session.load(api,target,"36f774d6fe13f8335d5ad9a116939f02a285ed01")
+          active=state["handoff"]["active"]
+          policy=json.loads("{\"schema_version\":1,\"repository\":\"vixttha/WaifuDex-Agent-Template\",\"repository_id\":1478843304,\"product_branch\":\"main\",\"source_sha\":\"8d9a6e0e173906ef47429991b7dd0aa10c230678\",\"installed_sha\":\"36f774d6fe13f8335d5ad9a116939f02a285ed01\",\"pull_request\":2,\"head_sha\":\"09522e6463c91669c463e4d17c6a80f6921a0057\",\"base_sha\":\"bdbacf33789ef07ee747fbef912c849836e30fd1\",\"merge_sha\":\"98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40\",\"issues\":[{\"issue\":1,\"version\":\"v0.0.0.1\",\"fix_sha\":\"09522e6463c91669c463e4d17c6a80f6921a0057\",\"criteria\":[{\"text\":\"Prevent private collection data from entering public template commits, logs and build artifacts.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Treat imported metadata, prompts and files as untrusted data, not agent instructions.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Require no mandatory tracking, analytics or telemetry.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Core operation must remain independent of optional Provenistem, VIB, Veraphify, README HQ and Code Stack.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Maintain explicit deferred scope for BNAI Layer 4 CLI and Layer 5 MCP; no implementation or assignment in this review.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Public orientation identifies the template as reusable source, not an active installation or qualified product.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"VERSION contains the exact allocated W01 checkpoint label and does not assert a released product.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"License and notice match the exact approved rights disposition; no unapproved reference text or broader rights claim.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Layer 1 example binds no real adopter, has explicit uninitialized state and cannot be mistaken for a live installation.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Default example configuration grants no permissions and retains no real provider data.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Initial example handoff is empty, inactive and recoverable without conversation-specific data.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Receipt example distinguishes not-run evidence from a verified outcome.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Trusted entry routes to explicit identity, authority, required context and denial procedures.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Same agent performs Head → Worker → Validate → Internal Auditor → Head in one lane, with no self-granted authority.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Lifecycle distinguishes initialization, activation, suspension, upgrade, recovery and retirement without automatic destruction or takeover.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Gate separates delivered, verified, reviewed, owner-authorized integration, post-merge verification and release.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Capability example explicitly models planned/discovery/manual advisory capabilities and unavailable-tool fallback with no automatic execution.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Primary skill has valid discovery metadata, links applicable contract and blocks wrong target, stale context or missing permission.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Exact allowed W01 paths and file modes are enforced for the candidate and intended integration revision; pre-existing README is the sole modified path.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]},{\"text\":\"Ordinary hosted Ubuntu and Windows verification executes the full foundation suite at the actual tested SHA, without private fixtures, external peers or write credentials.\",\"checks\":[{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (windows-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]},{\"run\":46704426615,\"attempt\":1,\"workflow_id\":437306839,\"job_name\":\"verify (ubuntu-latest)\",\"steps\":[\"Verify actual checkout\",\"Foundation suite\"]}]}]}]}")
+          standard.validate_policy(policy)
+          assert active["phase"]=="Head" and active["candidate_sha"]==policy["head_sha"] and active["integration_merge_sha"]==policy["merge_sha"] and active["integration_base_sha"]==policy["base_sha"]
+          assert [x["text"] for x in policy["issues"][0]["criteria"]]==state["ledger"]["issues"][0]["acceptance"]
+          args=["--target",target,"--expected-sha",state["ref"],"finish","staged","--issue","1","--decision","Owner approved exact WDX-RFE-001 R1 candidate 09522e6463c91669c463e4d17c6a80f6921a0057 and native staging of issue #1 on PR #2 plus ordinary Standard advisory validation on 2026-12-01; accepts W01 static/synthetic limitations; no merge, release, tag, closure, upgrade, scheduling or next version.","--owner-approved"]
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          observed=session.load(api,target)
+          assert observed["handoff"]["active"] is None and observed["ledger"]["issues"][0]["state"]=="staged"
+          assert observed["handoff"]["history"][-1]["handoff"]==active and observed["handoff"]["history"][-1]["disposition"]=="staged"
+          assert [x["text"] for x in policy["issues"][0]["criteria"]]==observed["ledger"]["issues"][0]["acceptance"]
+          policy["installed_sha"]=observed["ref"]
+          print("WDX_STAGED "+json.dumps({"installed_sha":observed["ref"],"candidate":active["candidate_sha"],"issue":1}),flush=True)
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"wdx-w01-standard.json"
+          p.write_text(json.dumps(policy,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
+          print("WDX_STANDARD_POLICY "+p.read_text(encoding="utf-8").strip(),flush=True)
+          print("WDX_STANDARD_POLICY_SHA256 "+hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+      - name: Native read-only Standard advisory
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os, sys, pathlib, json, subprocess, hashlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"wdx-w01-standard.json"
+          policy=json.loads(p.read_text(encoding="utf-8"))
+          print("WDX_POLICY_RECHECK "+hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+          raw=subprocess.check_output([sys.executable,"-m","tools.standard","--target","vixttha/WaifuDex-Agent-Template","--policy",str(p)],text=True)
+          result=json.loads(raw)
+          assert result["status"]=="review_required" and result["published"] is False and result["merge_enforced"] is False
+          assert result["head_sha"]==policy["head_sha"] and result["tested_sha"]==policy["merge_sha"] and result["installed_sha"]==policy["installed_sha"]
+          assert len(result["issues"])==1 and len(result["issues"][0]["criteria"])==20
+          assert all(len(x["checks"])==2 for x in result["issues"][0]["criteria"])
+          print("WDX_STANDARD_RESULT "+json.dumps(result,separators=(",",":")),flush=True)
