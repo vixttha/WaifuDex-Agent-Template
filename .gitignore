@@ -1,0 +1,15 @@
+/private-collection/
+/collection/
+/state/
+/exports/
+/backups/
+/staging/
+/receipts/
+/preferences/
+/dist/
+/node_modules/
+.env*
+*.key
+*.pem
+__pycache__/
+*.py[cod]

@@ -1,0 +1,44 @@
+name: WaifuDex foundation
+on:
+  push:
+    branches: ['work/wdx-w01-issue-*', main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact event revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Verify actual checkout
+        shell: python
+        run: |
+          import os, subprocess, sys
+          actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          assert actual == os.environ["GITHUB_SHA"]
+          print("WDX_TESTED_SHA", actual)
+          print("Python", sys.version)
+          print("Event", os.environ["GITHUB_EVENT_NAME"], "Runner", os.environ["RUNNER_OS"])
+      - name: Foundation suite
+        shell: python
+        run: |
+          import subprocess, sys
+          subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_foundation.py", "-v"], check=True)
