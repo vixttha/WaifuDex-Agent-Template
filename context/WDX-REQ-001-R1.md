@@ -11,7 +11,7 @@
 
 ## Frozen catalog
 
-16 stable idea identities (15 adopted directions, one parked future MCP idea IDEA-000015), 23 stable proposed features, 147 verbatim feature criteria, and three cross-cutting obligations. Every Q001–Q144 has exactly one primary mapping: 141 feature criteria plus Q137, Q143, Q144. Six A-series criteria retain explicit product refinements. All feature JSON, feature links and index are unchanged; idea changes are lifecycle and decision fields only. All implementation states remain not_planned, testing untested, feature release membership NOT_ASSERTED. No new idea, feature or criterion.
+16 stable idea identities (15 adopted directions, one parked future MCP idea IDEA-000015), 23 stable proposed features, 147 verbatim feature criteria, and three cross-cutting obligations. Every Q001–Q144 has exactly one primary mapping: 141 feature criteria plus Q137, Q143, Q144. Six A-series criteria retain explicit product refinements. All feature JSON and feature links are unchanged; both derived indexes use the exact native generated header; idea changes are lifecycle and decision fields only. All implementation states remain not_planned, testing untested, feature release membership NOT_ASSERTED. No new idea, feature or criterion.
 
 ## Reconciliation findings
 
@@ -26,4 +26,4 @@
 
 ## Triple-check scope
 
-Canonical record and index consistency; complete question/criterion coverage and semantic separation; owner authority and privacy/standalone/deferred boundaries. Native validation must be reported separately. Do not claim criteria are implemented, tested or shipped. WaifuDex product main, independent system branches, and review candidates remain preserved. No scheduling, VIB claim, release, or application implementation authorized.
+Canonical record and index consistency; complete question/criterion coverage and semantic separation; owner authority and privacy/standalone/deferred boundaries. Native validation must be reported separately. First public-runner attempt [46686495830](https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46686495830) reproduced stale derived index headers. Corrected only both index header strings and this receipt; no record data or requirement changes. Do not claim criteria are implemented, tested or shipped. WaifuDex product main, independent system branches, and review candidates remain preserved. No scheduling, VIB claim, release, or application implementation authorized.
