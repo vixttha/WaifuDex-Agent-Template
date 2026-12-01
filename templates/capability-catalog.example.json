@@ -1,0 +1,36 @@
+{
+  "example_only": true,
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "id": "C01",
+      "name": "discovery",
+      "version": "1.0.0",
+      "effect": "read",
+      "status": "planned",
+      "inputs": [],
+      "outputs": [],
+      "failure": "blocked_or_manual"
+    },
+    {
+      "id": "C02",
+      "name": "plan-task",
+      "version": "1.0.0",
+      "effect": "propose",
+      "status": "planned",
+      "inputs": [],
+      "outputs": [],
+      "failure": "blocked_or_manual"
+    },
+    {
+      "id": "C03",
+      "name": "manual-fallback",
+      "version": "1.0.0",
+      "effect": "propose",
+      "status": "planned",
+      "inputs": [],
+      "outputs": [],
+      "failure": "blocked_or_manual"
+    }
+  ]
+}
