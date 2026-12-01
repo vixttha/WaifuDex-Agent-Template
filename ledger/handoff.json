@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 1,
+    "next_action": "Owner authorized WDX-RFE-001 R1 WP01\u2013WP05; exact acceptance a36e76735903b675cd9c54341686b6fc75727cbd. No staging or integration.",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.0.1"
+  },
   "history": [],
   "schema_version": 1
 }

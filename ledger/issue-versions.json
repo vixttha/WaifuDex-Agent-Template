@@ -1,5 +1,33 @@
 {
-  "issues": [],
+  "issues": [
+    {
+      "acceptance": [
+        "Prevent private collection data from entering public template commits, logs and build artifacts.",
+        "Treat imported metadata, prompts and files as untrusted data, not agent instructions.",
+        "Require no mandatory tracking, analytics or telemetry.",
+        "Core operation must remain independent of optional Provenistem, VIB, Veraphify, README HQ and Code Stack.",
+        "Maintain explicit deferred scope for BNAI Layer 4 CLI and Layer 5 MCP; no implementation or assignment in this review.",
+        "Public orientation identifies the template as reusable source, not an active installation or qualified product.",
+        "VERSION contains the exact allocated W01 checkpoint label and does not assert a released product.",
+        "License and notice match the exact approved rights disposition; no unapproved reference text or broader rights claim.",
+        "Layer 1 example binds no real adopter, has explicit uninitialized state and cannot be mistaken for a live installation.",
+        "Default example configuration grants no permissions and retains no real provider data.",
+        "Initial example handoff is empty, inactive and recoverable without conversation-specific data.",
+        "Receipt example distinguishes not-run evidence from a verified outcome.",
+        "Trusted entry routes to explicit identity, authority, required context and denial procedures.",
+        "Same agent performs Head \u2192 Worker \u2192 Validate \u2192 Internal Auditor \u2192 Head in one lane, with no self-granted authority.",
+        "Lifecycle distinguishes initialization, activation, suspension, upgrade, recovery and retirement without automatic destruction or takeover.",
+        "Gate separates delivered, verified, reviewed, owner-authorized integration, post-merge verification and release.",
+        "Capability example explicitly models planned/discovery/manual advisory capabilities and unavailable-tool fallback with no automatic execution.",
+        "Primary skill has valid discovery metadata, links applicable contract and blocks wrong target, stale context or missing permission.",
+        "Exact allowed W01 paths and file modes are enforced for the candidate and intended integration revision; pre-existing README is the sole modified path.",
+        "Ordinary hosted Ubuntu and Windows verification executes the full foundation suite at the actual tested SHA, without private fixtures, external peers or write credentials."
+      ],
+      "issue": 1,
+      "state": "in_progress",
+      "version": "v0.0.0.1"
+    }
+  ],
   "repository": "vixttha/WaifuDex-Agent-Template",
   "schema_version": 1
 }
