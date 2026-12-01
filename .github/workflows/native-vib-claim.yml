@@ -1,0 +1,44 @@
+name: WDX W01 native VIB claim
+on:
+  push:
+    branches: [verify/wdx-w01-native-claim-1]
+permissions: {}
+jobs:
+  claim:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout pinned installed VIB package
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 97f11b9c79670a421815bda7c2d60aac407b6be2
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native dry run and exact single claim
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, subprocess
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="97f11b9c79670a421815bda7c2d60aac407b6be2"
+          from tools import session, install
+          import os
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          st=session.load(api, "vixttha/WaifuDex-Agent-Template", "97f11b9c79670a421815bda7c2d60aac407b6be2")
+          assert st["product_sha"]=="bdbacf33789ef07ee747fbef912c849836e30fd1" and st["ledger"]["issues"]==[] and st["handoff"]["active"] is None
+          args=json.loads("[\"--target\",\"vixttha/WaifuDex-Agent-Template\",\"--expected-sha\",\"97f11b9c79670a421815bda7c2d60aac407b6be2\",\"claim\",\"1\",\"--acceptance\",\"Prevent private collection data from entering public template commits, logs and build artifacts.\",\"--acceptance\",\"Treat imported metadata, prompts and files as untrusted data, not agent instructions.\",\"--acceptance\",\"Require no mandatory tracking, analytics or telemetry.\",\"--acceptance\",\"Core operation must remain independent of optional Provenistem, VIB, Veraphify, README HQ and Code Stack.\",\"--acceptance\",\"Maintain explicit deferred scope for BNAI Layer 4 CLI and Layer 5 MCP; no implementation or assignment in this review.\",\"--acceptance\",\"Public orientation identifies the template as reusable source, not an active installation or qualified product.\",\"--acceptance\",\"VERSION contains the exact allocated W01 checkpoint label and does not assert a released product.\",\"--acceptance\",\"License and notice match the exact approved rights disposition; no unapproved reference text or broader rights claim.\",\"--acceptance\",\"Layer 1 example binds no real adopter, has explicit uninitialized state and cannot be mistaken for a live installation.\",\"--acceptance\",\"Default example configuration grants no permissions and retains no real provider data.\",\"--acceptance\",\"Initial example handoff is empty, inactive and recoverable without conversation-specific data.\",\"--acceptance\",\"Receipt example distinguishes not-run evidence from a verified outcome.\",\"--acceptance\",\"Trusted entry routes to explicit identity, authority, required context and denial procedures.\",\"--acceptance\",\"Same agent performs Head → Worker → Validate → Internal Auditor → Head in one lane, with no self-granted authority.\",\"--acceptance\",\"Lifecycle distinguishes initialization, activation, suspension, upgrade, recovery and retirement without automatic destruction or takeover.\",\"--acceptance\",\"Gate separates delivered, verified, reviewed, owner-authorized integration, post-merge verification and release.\",\"--acceptance\",\"Capability example explicitly models planned/discovery/manual advisory capabilities and unavailable-tool fallback with no automatic execution.\",\"--acceptance\",\"Primary skill has valid discovery metadata, links applicable contract and blocks wrong target, stale context or missing permission.\",\"--acceptance\",\"Exact allowed W01 paths and file modes are enforced for the candidate and intended integration revision; pre-existing README is the sole modified path.\",\"--acceptance\",\"Ordinary hosted Ubuntu and Windows verification executes the full foundation suite at the actual tested SHA, without private fixtures, external peers or write credentials.\",\"--note\",\"Owner authorized WDX-RFE-001 R1 WP01–WP05; exact acceptance a36e76735903b675cd9c54341686b6fc75727cbd. No staging or integration.\",\"--owner-approved\"]")
+          criteria=[args[k+1] for k,a in enumerate(args) if a=="--acceptance"]
+          ledger,handoff=session.claim(api,st,1,criteria,args[args.index("--note")+1])
+          assert ledger["issues"][0]["version"]=="v0.0.0.1" and handoff["active"]["phase"]=="Worker"
+          subprocess.run(["python","-m","tools.session",*args],check=True)
+          subprocess.run(["python","-m","tools.session",*args,"--apply"],check=True)
+          observed=session.load(api,"vixttha/WaifuDex-Agent-Template")
+          assert observed["ledger"]["issues"]==ledger["issues"] and observed["handoff"]["active"]["issue"]==1 and observed["handoff"]["active"]["phase"]=="Worker"
+          print("WDX_NATIVE_CLAIM "+json.dumps({"installed_sha":observed["ref"],"version":observed["ledger"]["issues"][0]["version"],"phase":observed["handoff"]["active"]["phase"]}))
