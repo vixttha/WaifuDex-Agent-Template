@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "09522e6463c91669c463e4d17c6a80f6921a0057",
+    "integration_base_sha": "bdbacf33789ef07ee747fbef912c849836e30fd1",
+    "integration_merge_sha": "98e9ca05b6ff8ac7e4faa5da1bba0a5c037eee40",
     "issue": 1,
-    "next_action": "Owner authorized WDX-RFE-001 R1 WP01\u2013WP05; exact acceptance a36e76735903b675cd9c54341686b6fc75727cbd. No staging or integration.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "WDX-RFE-001 R1 exact candidate and verified PR attempt; next phase Validate; no staging or integration.",
+    "phase": "Validate",
+    "pull_request": 2,
     "version": "v0.0.0.1"
   },
   "history": [],
