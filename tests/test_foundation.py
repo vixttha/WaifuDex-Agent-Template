@@ -223,3 +223,20 @@ class FoundationTests(unittest.TestCase):
         doc = self.document("GATE.md")
         for phrase in ("actual checkout", "run attempt", "review_required", "Separate explicit integration approval", "actual main revision", "explicit owner release approval"):
             self.assertIn(phrase, doc)
+
+    def test_capability_catalog(self):
+        self.example("capability-catalog.example.json")
+
+    def test_primary_skill(self):
+        doc = self.document("skills/waifudex/SKILL.md")
+        self.assertTrue(doc.startswith("---\nname: waifudex\ndescription: Use when starting an authorized WaifuDex character creation, collection management, review or portability task and determining the available capabilities.\n---\n"))
+        for phrase in ("(../../AGENTS.md)", "(../../STANDARD.md)", "Wrong target, stale binding", "Missing permission blocks", "no executable bindings", "not simulated execution"):
+            self.assertIn(phrase, doc)
+
+    def test_capability_negative(self):
+        from copy import deepcopy
+        name = "capability-catalog.example.json"
+        for key, value in (("id", "C02"), ("effect", "commit"), ("effect", "transfer"), ("status", "active"), ("endpoint", "SYNTHETIC")):
+            item = deepcopy(EXAMPLES[name])
+            item["capabilities"][0][key] = value
+            self.assertEqual(validate_example(name, item), ["invalid_example"])
