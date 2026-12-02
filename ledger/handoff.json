@@ -1,12 +1,12 @@
 {
   "active": {
-    "candidate_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
+    "candidate_sha": "a134d294ec0c0cebbd99767c0a788e5b5d3baaa7",
     "evidence": [],
     "fix_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
     "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
-    "integration_merge_sha": "9ae38a52217c47b68c74987ddfeaa6d8733e8784",
+    "integration_merge_sha": "52dd321a187859ca5526b35dd85cddf5343d764d",
     "issue": 3,
-    "next_action": "FINAL-001 R1 chronology correction: RED 46932283111 and candidate GREEN 46932462949 both platforms; exact candidate 194/194, 47 groups; PR trigger missing after reopen; bind current preview only, no evidence claimed until successful pull_request run; no staging or integration. Next phase Validate",
+    "next_action": "Owner requested fresh README and merge review; exact README-only descendant verified 194/194 in 46960353910; preserve original fix, frozen 34 criteria, 46-path envelope and all prior history. Fresh PR qualification required; no staging or integration.",
     "phase": "Validate",
     "pull_request": 4,
     "version": "v0.0.0.2"
@@ -122,6 +122,23 @@
         "issue": 3,
         "next_action": "WDX-UCR-002, ARC-001, FINAL-001 R1 and WDX-ACD-001 R1; RED 46926130552 and 46928639704 exact witnesses both OS; GREEN 46929074783 and 46930623262 97/97 each OS (388/388), 19 correction witnesses identical, ten-path subset and frozen scope; CodeRabbit reconciliation required before Internal Auditor completion; no staging. Next phase Internal Auditor",
         "phase": "Internal Auditor",
+        "pull_request": 4,
+        "version": "v0.0.0.2"
+      },
+      "merged_sha": null
+    },
+    {
+      "decision": "Refresh integration evidence: Owner requested fresh README and merge review; exact README-only descendant verified 194/194 in 46960353910; preserve original fix, frozen 34 criteria, 46-path envelope and all prior history. Fresh PR qualification required; no staging or integration.",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
+        "evidence": [],
+        "fix_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
+        "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+        "integration_merge_sha": "9ae38a52217c47b68c74987ddfeaa6d8733e8784",
+        "issue": 3,
+        "next_action": "FINAL-001 R1 chronology correction: RED 46932283111 and candidate GREEN 46932462949 both platforms; exact candidate 194/194, 47 groups; PR trigger missing after reopen; bind current preview only, no evidence claimed until successful pull_request run; no staging or integration. Next phase Validate",
+        "phase": "Validate",
         "pull_request": 4,
         "version": "v0.0.0.2"
       },
