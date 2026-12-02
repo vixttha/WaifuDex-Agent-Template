@@ -109,3 +109,41 @@ test("WP04 resource bounds before parse/hash and unavailable adapter",async()=>{
  has(await c.validateInventory([{...large,bytes:new Uint8Array(256*1024+1)}],ctx),"resource_record_bytes");assert.equal(invoked,0);
  has(await c.validateInventory(x.pins,{...x.context,sha256:async()=>{throw Error("SYNTHETIC_PRIVATE_MARKER")}}),"unavailable_hash","BLOCKED");
 });
+
+test("CR-002-002 derivatives require distinct asset identity",async()=>{
+ const c=await core(),x=await inventory(c);
+ const original=sample("asset");original.id=uuid(20);
+ const p=await pin(c,original);
+ const derivative=structuredClone(original);derivative.id=uuid(21);derivative.display_id="WDX-AST-000002";derivative.payload.asset_role="derivative";derivative.payload.parent_asset_ref=ref(p);
+ pass(await c.validateInventory([...x.pins,p,await pin(c,derivative)],x.context));
+ const same=structuredClone(derivative);same.id=original.id;same.display_id=original.display_id;same.revision=2;
+ has(await c.validateInventory([...x.pins,p,await pin(c,same)],x.context),"asset_parent_identity");
+});
+test("CR-002-003 DNA basis precedes consuming revision",async()=>{
+ const c=await core(),x=await inventory(c);
+ const basis=sample("character_revision");basis.id=uuid(22);basis.payload.character_id=x.chr.id;
+ const dna=sample("character_dna");dna.id=uuid(23);dna.payload.character_id=x.chr.id;
+ const rev=sample("character_revision");rev.id=uuid(24);rev.display_id="WDX-REV-000002";rev.payload.character_id=x.chr.id;
+ rev.created_at=rev.updated_at="2026-01-02T00:00:00Z";
+ const check=async(date,withBasis=true)=>{
+   const b=structuredClone(basis);b.created_at=b.updated_at=date;
+   const bp=await pin(c,b),d=structuredClone(dna);
+   if(withBasis)d.payload.basis_revision=ref(bp);
+   const dp=await pin(c,d),r=structuredClone(rev);r.payload.dna_ref=ref(dp);
+   return c.validateInventory([...x.pins,bp,dp,await pin(c,r)],x.context);
+ };
+ pass(await check("2026-01-01T00:00:00Z"));
+ pass(await check("2026-01-02T01:00:00+01:00"));
+ pass(await check("2026-01-03T00:00:00Z",false));
+ has(await check("2026-01-03T00:00:00Z"),"dna_basis_order");
+});
+test("CR-002-005 lowercase RFC3339 input keeps exact stored bytes",async()=>{
+ const c=await core(),x=await inventory(c),r=structuredClone(x.chr);
+ r.created_at="2026-01-01t00:00:00z";r.updated_at="2026-01-01t01:00:00+01:00";
+ const before=structuredClone(r),result=pass(await c.validateInventory([...x.pins.slice(0,2),await pin(c,r)],x.context));
+ assert.equal(result.entries[2].record.created_at,before.created_at);assert.deepEqual(r,before);
+ const bad=structuredClone(r);bad.updated_at="2026-02-30t00:00:00z";
+ has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,bad)],x.context),"timestamp_invalid");
+ const early=structuredClone(r);early.updated_at="2025-12-31t23:59:59z";
+ has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,early)],x.context),"timestamp_order");
+});

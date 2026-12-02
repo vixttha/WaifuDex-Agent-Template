@@ -102,3 +102,8 @@ test("WP02 TypeScript discriminated contracts are generated and compile",()=>{
   fs.writeFileSync(path,'import type {RecordEnvelope, Character, DomainMap} from "./core/types.js";\nfunction narrow(r:RecordEnvelope){if(r.record_type==="character"){const c:Character=r;return c.payload.display_name}}\nconst snapshot:DomainMap={M01:{species:{status:"unknown"}}};\n// @ts-expect-error unknown domain\nconst invalid:DomainMap={M21:{}};\n// @ts-expect-error unknown character field\nconst bad:Character["payload"]["canonical_head"]=null;\n');
   try{execFileSync(process.execPath,["node_modules/typescript/bin/tsc","--noEmit","--strict","--exactOptionalPropertyTypes","--module","NodeNext","--target","ES2022",path],{stdio:"pipe"});}finally{fs.rmSync(path,{force:true})}
 });
+
+test("CR-002-001 shared generated modules are tested serially",()=>{
+  const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));
+  assert.match(pkg.scripts.test,/(?:^|\s)--test-concurrency=1(?:\s|$)/,"Shared generated modules must not be rewritten by concurrent test files");
+});

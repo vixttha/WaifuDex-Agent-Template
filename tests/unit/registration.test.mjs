@@ -116,3 +116,28 @@ test("WP05 reject unknown input, unresolved refs and required extension",async()
  const valid=pass(await c.prepareRegistration({...z.input,extensions:{"example.opaque":{version:"1.0.0",required:false,data:{language:"en-us",value:"Opaque"}}}},z.inv,z.context));
  assert.equal(valid.character.extensions["example.opaque"].data.language,"en-us");
 });
+
+test("CR-002-004 registration accepts exact long historical display IDs",async()=>{
+ const c=await core(),x=await setup(c,true);
+ const old=x.records[2];const long="1".repeat(57);old.display_id="WDX-CHR-"+long;
+ const pins=[...x.pins.slice(0,2),await pin(c,old)],inv=pass(await c.validateInventory(pins,x.vc));
+ const history={complete:true,identities:x.records.map(r=>({id:r.id,display_id:r.display_id}))};
+ const r=pass(await c.prepareRegistration(x.input,inv,{...x.context,history}));
+ assert.equal(r.character.display_id,"WDX-CHR-"+(BigInt(long)+1n).toString());
+ assert.equal(old.display_id,"WDX-CHR-"+long);
+ const y=await setup(c);const huge={complete:true,identities:[...y.context.history.identities,{id:uuid(90),display_id:"WDX-CHR-"+"1".repeat(128*1024)}]};
+ has(await c.prepareRegistration(y.input,y.inv,{...y.context,history:huge}),"scope_identity_history","BLOCKED");
+ assert.equal(y.calls(),0);
+});
+test("CR-002-006 private-use BCP47 tags normalize without merging duplicates",async()=>{
+ const c=await core(),x=await setup(c);
+ const withTag=language=>({...x.input,draft_snapshot:{M01:{species:confirmed([{language,value:"Synthetic private-use species"}])}}});
+ const r=pass(await c.prepareRegistration(withTag("X-WdX"),x.inv,x.context));
+ assert.equal(r.draft_revision.payload.snapshot.M01.species.value[0].language,"x-wdx");
+ const y=await setup(c);
+ const duplicate={...y.input,draft_snapshot:{M01:{species:confirmed([{language:"x-wdx",value:"A"},{language:"X-WDX",value:"B"}])}}};
+ has(await c.prepareRegistration(duplicate,y.inv,y.context),"language_invalid");
+ const z=await setup(c);has(await c.prepareRegistration(withTag("x"),z.inv,z.context),"shape_snapshot");
+ const t=await setup(c);const out=pass(await c.prepareRegistration(t.input,t.inv,{...t.context,now:()=>"2026-01-02t03:04:05.1234z"}));
+ assert.equal(out.character.created_at,"2026-01-02T03:04:05.1234Z");
+});

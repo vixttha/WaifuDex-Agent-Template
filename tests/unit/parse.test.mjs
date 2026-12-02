@@ -83,3 +83,15 @@ test("WP03 SHA-256 known vector, exact record digest and approval-link exclusion
  assert.equal((await digestRecord(rev,async()=> "not-a-digest")).status,"BLOCKED");
  assert.equal((await digestRecord(rev,async()=>{throw Error("private detail")})).status,"BLOCKED");
 });
+
+test("CR-002-007 candidate digest fails closed for malformed payloads",async()=>{
+ const {candidateDigest}=await core();let called=0;
+ const adapter=async bytes=>{called++;return hash(bytes)};
+ for(const invalid of [{},{payload:null},[],null,{payload:[]},{payload:1}]){
+   fail(await candidateDigest(invalid,adapter),"canonical_payload");
+ }
+ assert.equal(called,0);
+ const valid={payload:{decision_ref:"synthetic",note:"unchanged"}};
+ assert.equal(pass(await candidateDigest(valid,adapter)),await hash(enc.encode('{"payload":{"note":"unchanged"}}')));
+ assert.deepEqual(valid,{payload:{decision_ref:"synthetic",note:"unchanged"}});
+});
