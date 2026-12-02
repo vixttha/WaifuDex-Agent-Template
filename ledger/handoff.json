@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5",
+    "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+    "integration_merge_sha": "9ae38a52217c47b68c74987ddfeaa6d8733e8784",
     "issue": 3,
-    "next_action": "FINAL-001 R1 approved related timestamp processing-cost concern; exact-head review 6155535722 confirms repeated per-edge timestamp parsing; WDX-ACD-001 R1 permits bounded equivalent defect correction; preserve 47 groups and all assertions, ten-path subset, 34 criteria and 46 paths, exact RED before correction; documented host own-key reflection limitation retained; no staging or integration.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "FINAL-001 R1 chronology correction: RED 46932283111 and candidate GREEN 46932462949 both platforms; exact candidate 194/194, 47 groups; PR trigger missing after reopen; bind current preview only, no evidence claimed until successful pull_request run; no staging or integration. Next phase Validate",
+    "phase": "Validate",
+    "pull_request": 4,
     "version": "v0.0.0.2"
   },
   "history": [
