@@ -1,0 +1,57 @@
+name: WDX W02 WP03 test-first qualification
+on:
+  push:
+    branches: [verify/wdx-w02-wp03-3]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: efa47a8cc3fa3692d0bdccac46ca19f21a023143
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Expected WP03 RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "efa47a8cc3fa3692d0bdccac46ca19f21a023143"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          set +e
+          node --test --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs > red.log 2>&1
+          status=$?
+          set -e
+          cat red.log
+          test "$status" = 1
+          grep -F '# pass 8' red.log
+          grep -F '# fail 6' red.log
+          grep -F 'WP03 missing parser/canonical modules' red.log
+          rm red.log
+          echo WDX_WP03_RED efa47a8cc3fa3692d0bdccac46ca19f21a023143 5cfc63a3e4173a8b8e92d2ee48ab9905b3984ebf
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 18261e8a2e1c86da996caef81e1d4507500fcb52
+          persist-credentials: false
+      - name: Exact WP03 GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "18261e8a2e1c86da996caef81e1d4507500fcb52"
+          test "$(git rev-parse HEAD^{tree})" = "32bf78d4e0523ec772ab6ff9a41626f414b37467"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node --test --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs
+          git diff --exit-code
+          echo WDX_WP03_GREEN 18261e8a2e1c86da996caef81e1d4507500fcb52 32bf78d4e0523ec772ab6ff9a41626f414b37467
