@@ -104,6 +104,8 @@ test("WP02 TypeScript discriminated contracts are generated and compile",()=>{
 });
 
 test("CR-002-001 shared generated modules are tested serially",()=>{
-  const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));
-  assert.match(pkg.scripts.test,/(?:^|\s)--test-concurrency=1(?:\s|$)/,"Shared generated modules must not be rewritten by concurrent test files");
+ const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));
+ const cases={serial:/(?:^|\s)--test-concurrency=1(?:\s|$)/.test(pkg.scripts.test)};
+ console.log("WDX_CR_WITNESS "+JSON.stringify({id:"CR-002-001",cases}));
+ assert.deepEqual(cases,{serial:true});
 });

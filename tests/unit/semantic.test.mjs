@@ -110,40 +110,47 @@ test("WP04 resource bounds before parse/hash and unavailable adapter",async()=>{
  has(await c.validateInventory(x.pins,{...x.context,sha256:async()=>{throw Error("SYNTHETIC_PRIVATE_MARKER")}}),"unavailable_hash","BLOCKED");
 });
 
+const crResult=r=>[r.status,r.phase,r.issues.map(i=>i.code).join(",")].join(":");
+function crWitness(id,cases,expected){
+ console.log("WDX_CR_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+
 test("CR-002-002 derivatives require distinct asset identity",async()=>{
- const c=await core(),x=await inventory(c);
- const original=sample("asset");original.id=uuid(20);
+ const c=await core(),x=await inventory(c),original=sample("asset");original.id=uuid(20);
  const p=await pin(c,original);
  const derivative=structuredClone(original);derivative.id=uuid(21);derivative.display_id="WDX-AST-000002";derivative.payload.asset_role="derivative";derivative.payload.parent_asset_ref=ref(p);
- pass(await c.validateInventory([...x.pins,p,await pin(c,derivative)],x.context));
  const same=structuredClone(derivative);same.id=original.id;same.display_id=original.display_id;same.revision=2;
- has(await c.validateInventory([...x.pins,p,await pin(c,same)],x.context),"asset_parent_identity");
+ const cases={distinct:crResult(await c.validateInventory([...x.pins,p,await pin(c,derivative)],x.context)),same:crResult(await c.validateInventory([...x.pins,p,await pin(c,same)],x.context))};
+ crWitness("CR-002-002",cases,{distinct:"PASS:semantic:",same:"FAIL:semantic:asset_parent_identity"});
 });
 test("CR-002-003 DNA basis precedes consuming revision",async()=>{
- const c=await core(),x=await inventory(c);
- const basis=sample("character_revision");basis.id=uuid(22);basis.payload.character_id=x.chr.id;
- const dna=sample("character_dna");dna.id=uuid(23);dna.payload.character_id=x.chr.id;
- const rev=sample("character_revision");rev.id=uuid(24);rev.display_id="WDX-REV-000002";rev.payload.character_id=x.chr.id;
+ const c=await core(),x=await inventory(c),basis=sample("character_revision"),dna=sample("character_dna"),rev=sample("character_revision");
+ basis.id=uuid(22);basis.payload.character_id=x.chr.id;dna.id=uuid(23);dna.payload.character_id=x.chr.id;rev.id=uuid(24);rev.display_id="WDX-REV-000002";rev.payload.character_id=x.chr.id;
  rev.created_at=rev.updated_at="2026-01-02T00:00:00Z";
- const check=async(date,withBasis=true)=>{
-   const b=structuredClone(basis);b.created_at=b.updated_at=date;
-   const bp=await pin(c,b),d=structuredClone(dna);
-   if(withBasis)d.payload.basis_revision=ref(bp);
-   const dp=await pin(c,d),r=structuredClone(rev);r.payload.dna_ref=ref(dp);
-   return c.validateInventory([...x.pins,bp,dp,await pin(c,r)],x.context);
+ const check=async(date,withBasis=true,sameIdentity=false,basisRevision=1)=>{
+   const b=structuredClone(basis),r=structuredClone(rev);b.created_at=b.updated_at=date;
+   if(sameIdentity){b.id=r.id;b.display_id=r.display_id;b.revision=basisRevision;r.revision=2}
+   const bp=await pin(c,b),d=structuredClone(dna);if(withBasis)d.payload.basis_revision=ref(bp);
+   const dp=await pin(c,d);r.payload.dna_ref=ref(dp);
+   return crResult(await c.validateInventory([...x.pins,bp,dp,await pin(c,r)],x.context));
  };
- pass(await check("2026-01-01T00:00:00Z"));
- pass(await check("2026-01-02T01:00:00+01:00"));
- pass(await check("2026-01-03T00:00:00Z",false));
- has(await check("2026-01-03T00:00:00Z"),"dna_basis_order");
+ const cases={earlier:await check("2026-01-01T00:00:00Z"),tie:await check("2026-01-02T01:00:00+01:00"),omitted:await check("2026-01-03T00:00:00Z",false),future:await check("2026-01-03T00:00:00Z"),sameEarlier:await check("2026-01-02T00:00:00Z",true,true,1),sameLater:await check("2026-01-02T00:00:00Z",true,true,3)};
+ crWitness("CR-002-003",cases,{earlier:"PASS:semantic:",tie:"PASS:semantic:",omitted:"PASS:semantic:",future:"FAIL:semantic:dna_basis_order",sameEarlier:"PASS:semantic:",sameLater:"FAIL:semantic:dna_basis_order"});
 });
 test("CR-002-005 lowercase RFC3339 input keeps exact stored bytes",async()=>{
  const c=await core(),x=await inventory(c),r=structuredClone(x.chr);
  r.created_at="2026-01-01t00:00:00z";r.updated_at="2026-01-01t01:00:00+01:00";
- const before=structuredClone(r),result=pass(await c.validateInventory([...x.pins.slice(0,2),await pin(c,r)],x.context));
- assert.equal(result.entries[2].record.created_at,before.created_at);assert.deepEqual(r,before);
- const bad=structuredClone(r);bad.updated_at="2026-02-30t00:00:00z";
- has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,bad)],x.context),"timestamp_invalid");
- const early=structuredClone(r);early.updated_at="2025-12-31t23:59:59z";
- has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,early)],x.context),"timestamp_order");
+ const before=structuredClone(r),p=await pin(c,r);
+ const result=await c.validateInventory([...x.pins.slice(0,2),p],x.context);
+ const preserved=result.status==="PASS"?result.value.entries[2].record.created_at===before.created_at&&result.value.entries[2].sha256===p.sha256:null;
+ assert.deepEqual(r,before);
+ const bad=structuredClone(r);bad.created_at="2026-01-01T00:00:00Z";bad.updated_at="2026-02-30t00:00:00z";
+ const early=structuredClone(r);early.created_at="2026-01-01T00:00:00Z";early.updated_at="2025-12-31t23:59:59z";
+ const upper=structuredClone(r);upper.created_at=upper.updated_at="2026-01-01T00:00:00Z";
+ const reg=await import("../../dist/core/index.js"),inv=pass(await c.validateInventory(x.pins,x.context));
+ const input={display_name:"Synthetic timestamp",origin:{kind:"original",scope:"owner_interpretation",source_refs:[]},adult_age:{status:"unknown"},initial_provenance:ref(x.pins[0])};
+ const rr=await reg.prepareRegistration(input,inv,{operation:"prepare_registration",collection_id:x.col.id,history:{complete:true,identities:[x.source,x.col,x.chr].map(q=>({id:q.id,display_id:q.display_id}))},allocate_uuid:()=>uuid(25),now:()=>"2026-01-02t03:04:05.1234z",sha256:hash});
+ const cases={shape:crResult(c.validateShape(r)),stored:crResult(result),preserved,invalid:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,bad)],x.context)),early:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,early)],x.context)),uppercase:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,upper)],x.context)),registration:crResult(rr),normalized:rr.status==="PASS"?rr.value.character.created_at:null};
+ crWitness("CR-002-005",cases,{shape:"PASS:shape:",stored:"PASS:semantic:",preserved:true,invalid:"FAIL:semantic:timestamp_invalid",early:"FAIL:semantic:timestamp_order",uppercase:"PASS:semantic:",registration:"PASS:registration:",normalized:"2026-01-02T03:04:05.1234Z"});
 });

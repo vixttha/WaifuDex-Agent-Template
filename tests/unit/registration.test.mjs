@@ -117,27 +117,37 @@ test("WP05 reject unknown input, unresolved refs and required extension",async()
  assert.equal(valid.character.extensions["example.opaque"].data.language,"en-us");
 });
 
+const crResult=r=>[r.status,r.phase,r.issues.map(i=>i.code).join(",")].join(":");
+function crWitness(id,cases,expected){
+ console.log("WDX_CR_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+
 test("CR-002-004 registration accepts exact long historical display IDs",async()=>{
- const c=await core(),x=await setup(c,true);
- const old=x.records[2];const long="1".repeat(57);old.display_id="WDX-CHR-"+long;
+ const c=await core(),x=await setup(c,true),old=x.records[2],long="1".repeat(57);old.display_id="WDX-CHR-"+long;
  const pins=[...x.pins.slice(0,2),await pin(c,old)],inv=pass(await c.validateInventory(pins,x.vc));
  const history={complete:true,identities:x.records.map(r=>({id:r.id,display_id:r.display_id}))};
- const r=pass(await c.prepareRegistration(x.input,inv,{...x.context,history}));
- assert.equal(r.character.display_id,"WDX-CHR-"+(BigInt(long)+1n).toString());
+ const r=await c.prepareRegistration(x.input,inv,{...x.context,history});
  assert.equal(old.display_id,"WDX-CHR-"+long);
- const y=await setup(c);const huge={complete:true,identities:[...y.context.history.identities,{id:uuid(90),display_id:"WDX-CHR-"+"1".repeat(128*1024)}]};
- has(await c.prepareRegistration(y.input,y.inv,{...y.context,history:huge}),"scope_identity_history","BLOCKED");
- assert.equal(y.calls(),0);
+ const historical=async digits=>{
+   const y=await setup(c),row={id:uuid(90),display_id:"WDX-CHR-"+digits};
+   const result=await c.prepareRegistration(y.input,y.inv,{...y.context,history:{complete:true,identities:[...y.context.history.identities,row]}});
+   return {result:crResult(result),calls:y.calls(),next:result.status==="PASS"?result.value.character.display_id===("WDX-CHR-"+(digits.endsWith("9")?"000010":digits.slice(0,-1)+"2")):null};
+ };
+ const limit=c.MAX_TEXT_BYTES-8;
+ const ordinary=await historical("000009"),boundary=await historical("1".repeat(limit)),oversized=await historical("1".repeat(limit+1)),overflow=await historical("9".repeat(limit));
+ const m=await setup(c);const missing=await c.prepareRegistration(m.input,m.inv,{...m.context,history:{complete:true,identities:[]}});
+ const cases={inventory:"PASS",long:crResult(r),next:r.status==="PASS"?r.value.character.display_id==="WDX-CHR-"+(BigInt(long)+1n).toString():null,ordinary,boundary,oversized,overflow,missing:crResult(missing)};
+ crWitness("CR-002-004",cases,{inventory:"PASS",long:"PASS:registration:",next:true,ordinary:{result:"PASS:registration:",calls:1,next:true},boundary:{result:"PASS:registration:",calls:1,next:true},oversized:{result:"BLOCKED:registration:scope_identity_history",calls:0,next:null},overflow:{result:"BLOCKED:registration:scope_identity_history",calls:0,next:null},missing:"BLOCKED:registration:scope_identity_history_incomplete"});
 });
 test("CR-002-006 private-use BCP47 tags normalize without merging duplicates",async()=>{
- const c=await core(),x=await setup(c);
- const withTag=language=>({...x.input,draft_snapshot:{M01:{species:confirmed([{language,value:"Synthetic private-use species"}])}}});
- const r=pass(await c.prepareRegistration(withTag("X-WdX"),x.inv,x.context));
- assert.equal(r.draft_revision.payload.snapshot.M01.species.value[0].language,"x-wdx");
- const y=await setup(c);
- const duplicate={...y.input,draft_snapshot:{M01:{species:confirmed([{language:"x-wdx",value:"A"},{language:"X-WDX",value:"B"}])}}};
- has(await c.prepareRegistration(duplicate,y.inv,y.context),"language_invalid");
- const z=await setup(c);has(await c.prepareRegistration(withTag("x"),z.inv,z.context),"shape_snapshot");
- const t=await setup(c);const out=pass(await c.prepareRegistration(t.input,t.inv,{...t.context,now:()=>"2026-01-02t03:04:05.1234z"}));
- assert.equal(out.character.created_at,"2026-01-02T03:04:05.1234Z");
+ const c=await core(),x=await setup(c),withTag=(y,language)=>({...y.input,draft_snapshot:{M01:{species:confirmed([{language,value:"Synthetic private-use species"}])}}});
+ const input=withTag(x,"X-WdX"),r=await c.prepareRegistration(input,x.inv,x.context);
+ assert.equal(input.draft_snapshot.M01.species.value[0].language,"X-WdX");
+ const y=await setup(c),duplicate={...y.input,draft_snapshot:{M01:{species:confirmed([{language:"x-wdx",value:"A"},{language:"X-WDX",value:"B"}])}}};
+ const z=await setup(c),m=await setup(c),u=await setup(c);
+ const malformed=await c.prepareRegistration(withTag(z,"x"),z.inv,z.context),tooLong=await c.prepareRegistration(withTag(m,"x-123456789"),m.inv,m.context),ordinary=await c.prepareRegistration(withTag(u,"en-us"),u.inv,u.context);
+ const refs=await import("../../dist/core/references.js");
+ const cases={private:crResult(r),normalized:r.status==="PASS"?r.value.draft_revision.payload.snapshot.M01.species.value[0].language:null,canonical:refs.canonicalLanguage("X-WdX")??null,duplicate:crResult(await c.prepareRegistration(duplicate,y.inv,y.context)),malformed:crResult(malformed),tooLong:crResult(tooLong),ordinary:crResult(ordinary),ordinaryTag:ordinary.status==="PASS"?ordinary.value.draft_revision.payload.snapshot.M01.species.value[0].language:null};
+ crWitness("CR-002-006",cases,{private:"PASS:registration:",normalized:"x-wdx",canonical:"x-wdx",duplicate:"FAIL:semantic:language_invalid",malformed:"FAIL:registration:shape_snapshot",tooLong:"FAIL:registration:shape_snapshot",ordinary:"PASS:registration:",ordinaryTag:"en-US"});
 });

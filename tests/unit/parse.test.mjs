@@ -84,14 +84,25 @@ test("WP03 SHA-256 known vector, exact record digest and approval-link exclusion
  assert.equal((await digestRecord(rev,async()=>{throw Error("private detail")})).status,"BLOCKED");
 });
 
+const crResult=r=>[r.status,r.phase,r.issues.map(i=>i.code).join(",")].join(":");
+function crWitness(id,cases,expected){
+ console.log("WDX_CR_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+
 test("CR-002-007 candidate digest fails closed for malformed payloads",async()=>{
- const {candidateDigest}=await core();let called=0;
- const adapter=async bytes=>{called++;return hash(bytes)};
- for(const invalid of [{},{payload:null},[],null,{payload:[]},{payload:1}]){
-   fail(await candidateDigest(invalid,adapter),"canonical_payload");
+ const {candidateDigest,digestRecord}=await core();
+ const fixtures=JSON.parse(fs.readFileSync("tests/fixtures/synthetic/ucms-records.json","utf8"));
+ const original=structuredClone(fixtures.records.find(x=>x.record_type==="character_revision")),decision=fixtures.records.find(x=>x.record_type==="decision");
+ const candidate=structuredClone(original);candidate.payload.decision_ref={id:decision.id,type:"decision",revision:1,sha256:"a".repeat(64)};
+ const before=structuredClone(candidate),valid=await candidateDigest(candidate,hash),expected=pass(await digestRecord(original,hash));
+ const cases={valid:crResult(valid),exact:valid.status==="PASS"?valid.value===expected:null,unchanged:JSON.stringify(before)===JSON.stringify(candidate)};
+ for(const [label,input] of Object.entries({missing:{},nullPayload:{payload:null},arrayRoot:[],nullRoot:null,arrayPayload:{payload:[]},numberPayload:{payload:1}})){
+   let called=0,observation;
+   try{observation=crResult(await candidateDigest(input,async bytes=>{called++;return hash(bytes)}))}
+   catch(e){if(!(e instanceof TypeError))throw e;observation=e.message.includes("Cannot convert undefined or null to object")?"TypeError:nullishObject":e.message.includes("Cannot read properties of null")&&e.message.includes("payload")?"TypeError:nullRoot":e.name+":unexpected"}
+   cases[label]=observation+":"+called;
  }
- assert.equal(called,0);
- const valid={payload:{decision_ref:"synthetic",note:"unchanged"}};
- assert.equal(pass(await candidateDigest(valid,adapter)),await hash(enc.encode('{"payload":{"note":"unchanged"}}')));
- assert.deepEqual(valid,{payload:{decision_ref:"synthetic",note:"unchanged"}});
+ const invalid="FAIL:canonical:canonical_payload:0";
+ crWitness("CR-002-007",cases,{valid:"PASS:digest:",exact:true,unchanged:true,missing:invalid,nullPayload:invalid,arrayRoot:invalid,nullRoot:invalid,arrayPayload:invalid,numberPayload:invalid});
 });
