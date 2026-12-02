@@ -1,5 +1,6 @@
 """Synthetic cross-adopter compatibility fixtures; no private records copied."""
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -14,6 +15,35 @@ sys.path.insert(0, str(ROOT / "tools"))
 import library
 import adopter
 
+
+# Independent documented Basic inventory; no candidate discovery used for manual copy.
+BASIC_PATHS = (
+    "DISTRIBUTION-MANIFEST.json",
+    "LIBRARY-AGENT-GUIDE.md",
+    "LICENSE",
+    "MIT-LICENSE.md",
+    "PROVENISTEM-LICENSE.md",
+    "PROVENISTEM-NOTICE.md",
+    "README.md",
+    "docs/ADOPTION.md",
+    "docs/ISOLATION.md",
+    "docs/LIFECYCLE.md",
+    "docs/ONE-WAY-BOUNDARY.md",
+    "docs/PORTABILITY-AND-MODULE-CONTRACT.json",
+    "docs/PORTABILITY-AND-MODULE-CONTRACT.md",
+    "docs/PRODUCT-SCOPE-LOCK.md",
+    "docs/PROVENANCE.md",
+    "features/INDEX.md",
+    "features/README.md",
+    "features/records/.gitkeep",
+    "features/schema/v1/feature.schema.json",
+    "ideas/INDEX.md",
+    "ideas/README.md",
+    "ideas/records/.gitkeep",
+    "ideas/schema/v1/idea.schema.json",
+    "templates/feature.example.json",
+    "templates/idea.example.json",
+)
 
 class AdopterProfiles(unittest.TestCase):
     def setUp(self):
@@ -134,18 +164,44 @@ class AdopterProfiles(unittest.TestCase):
                 text = (ROOT / document).read_text(encoding="utf-8")
                 line = next(line for line in text.splitlines()
                             if "Copy " in line and "\x60ideas/\x60" in line)
+                # Review documentation must not authorize an actual installation.
+                gate = "**Authorization boundary: do not install or upgrade from a review-only source.**"
+                self.assertIn(gate, text)
+                self.assertLess(text.index(gate), text.index(line))
+                authority = text[text.index(gate):text.index(line)]
+                self.assertIn("only to a separately owner-authorized exact source revision", authority)
+                self.assertIn("matching complete four-file legal bundle (including MIT-LICENSE.md)", authority)
+                self.assertIn("follow that revision's own inventory and instructions", authority)
+                self.assertIn("do not mix revisions or synthesize missing notices", authority)
+                self.assertIn("matching authorized portable package directory", line)
+                # Verify the preservation instruction targets the historical MIT
+                # bytes, not merely an existing relative link to the primary license.
+                label = r"\[(?:MIT license|preserved MIT notice)\]\(([^)]+)\)"
+                matches = re.findall(label, line)
+                self.assertEqual(len(matches), 1)
+                self.assertEqual((ROOT / document).parent.joinpath(matches[0]).resolve(),
+                                 (ROOT / "MIT-LICENSE.md").resolve())
                 # The first sentence defines the basic copy inventory.
                 inventory = re.findall(r"\x60([A-Za-z0-9_./-]+)\x60",
                                        line.split("Copy ", 1)[1].split(". ", 1)[0])
                 dest = self.root / ("manual-" + Path(document).stem)
                 dest.mkdir()
-                for item in inventory:
-                    src = ROOT / item
-                    if src.is_dir():
-                        shutil.copytree(src, dest / item)
-                    else:
-                        shutil.copy2(src, dest / item)
-                for required in ("README.md", "LICENSE", "PROVENISTEM-LICENSE.md",
+                expected = {name for name in BASIC_PATHS
+                            if any(name == item or (item.endswith("/") and name.startswith(item))
+                                   for item in inventory)}
+                self.assertEqual(expected, set(BASIC_PATHS))
+                self.assertIn("only the manifest-listed paths", line)
+                self.assertIn("python -B -m unittest discover -s tests -v", text)
+                self.assertNotIn("python -m unittest discover -s tests -v", text)
+                self.assertIn("recreate the disposable clean copy", text)
+                self.assertIn("`-B` does not remove existing caches", text)
+                for name in BASIC_PATHS:
+                    target = dest / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / name, target)
+                self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob("*")
+                                  if p.is_file()}, expected)
+                for required in ("README.md", "LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md",
                                  "PROVENISTEM-NOTICE.md", "docs/LIFECYCLE.md",
                                  "docs/ISOLATION.md", "templates/idea.example.json",
                                  "templates/feature.example.json"):
@@ -169,7 +225,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(plan["status"], "NEW_DESTINATION")
         self.assertFalse(plan["writes"])
         self.assertFalse(dest.exists())
-        expected = {"README.md", "LICENSE", "LIBRARY-AGENT-GUIDE.md",
+        expected = {"DISTRIBUTION-MANIFEST.json", "README.md", "LICENSE", "MIT-LICENSE.md", "LIBRARY-AGENT-GUIDE.md",
                     "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"}
         for folder in ("ideas", "features", "templates", "docs", "tools", "tests"):
             expected.update(p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob("*")
@@ -192,7 +248,7 @@ class AdopterProfiles(unittest.TestCase):
                                     f"{md.name}: {link}")
 
     def test_incomplete_source_basic_inventory_is_blocked(self):
-        required = ("LICENSE", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md",
+        required = ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md",
                     "README.md", "LIBRARY-AGENT-GUIDE.md",
                     "ideas/INDEX.md", "ideas/README.md",
                     "ideas/schema/v1/idea.schema.json", "ideas/records/.gitkeep",
@@ -285,8 +341,8 @@ class AdopterProfiles(unittest.TestCase):
             self.assertFalse(result["writes"])
             return code, result
 
-        for profile, count in ((None, 33), ("full", 33),
-                               ("tools", 26), ("basic", 23)):
+        for profile, count in ((None, 35), ("full", 35),
+                               ("tools", 28), ("basic", 25)):
             with self.subTest(profile=profile):
                 code, result = planned(profile)
                 self.assertEqual(code, 0)
@@ -296,16 +352,16 @@ class AdopterProfiles(unittest.TestCase):
                 self.assertTrue(all(e["action"] == "ADD" for e in entries))
                 paths = {e["path"] for e in entries}
                 self.assertIn("LICENSE", paths)
-                self.assertEqual(any(p.startswith("tools/") for p in paths), count >= 26)
-                self.assertEqual(any(p.startswith("tests/") for p in paths), count == 33)
+                self.assertEqual(any(p.startswith("tools/") for p in paths), count >= 28)
+                self.assertEqual(any(p.startswith("tests/") for p in paths), count == 35)
         shutil.rmtree(source / "tests")
-        self.assertEqual(len(planned()[1]["entries"]), 26)
+        self.assertEqual(len(planned()[1]["entries"]), 28)
         code, result = planned("full")
         self.assertEqual((code, result["status"]), (2, "BLOCKED"))
         self.assertIn("tests/", result["error"])
         self.assertNotIn("entries", result)
         shutil.rmtree(source / "tools")
-        self.assertEqual(len(planned()[1]["entries"]), 23)
+        self.assertEqual(len(planned()[1]["entries"]), 25)
         for profile in ("tools", "full"):
             code, result = planned(profile)
             self.assertEqual((code, result["status"]), (2, "BLOCKED"))
@@ -501,7 +557,7 @@ class AdopterProfiles(unittest.TestCase):
             return {p.relative_to(root): p.read_bytes()
                     for p in root.rglob("*") if p.is_file()}
         before_source, before_host = snapshot(source), snapshot(self.host)
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35), ("auto", 35)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(source, profile)
                 self.assertEqual(len(files), count)
@@ -553,7 +609,7 @@ class AdopterProfiles(unittest.TestCase):
             folder = base / "capture"
             folder.mkdir()
             (folder / "proposal.json").write_bytes(marker)
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35), ("auto", 35)):
             self.assertEqual(len(adopter.candidates(source, profile)), count)
             result = adopter.plan(source, self.host, profile)
             self.assertFalse(result["writes"])
@@ -579,7 +635,7 @@ class AdopterProfiles(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             self.assertEqual(library.search(self.host, args, library.argparse.ArgumentParser()), 0)
         self.assertEqual(json.loads(output.getvalue())["results"], [])
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35), ("auto", 35)):
             files = adopter.candidates(ROOT, profile)
             self.assertEqual(len(files), count)
             self.assertFalse(any("search" in p.parts for p in files))
@@ -614,7 +670,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(report["schema_comparison"]["idea"]["classification"], "compatible_drift")
         self.assertEqual(report["results"][0]["domains"], ["extensions"])
         self.assertEqual(report["results"][0]["field_changes"][0]["path"], "/host_data")
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35), ("auto", 35)):
             self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
             self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
 
@@ -658,7 +714,7 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(library.history(["--snapshot", descriptor, "--snapshot", descriptor,
                                               "--include-unchanged", "--format", "json"]), 0)
         self.assertEqual(json.loads(output.getvalue())["results"][0]["classification"], "unchanged")
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35), ("auto", 35)):
             self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
             self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
         self.assertEqual({p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}, before)
@@ -688,7 +744,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(snapshot(self.host), before)
 
         self.assertNotIn(Path("tools/library.py"), adopter.candidates(ROOT, "basic"))
-        for profile, count in (("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("tools", 28), ("full", 35), ("auto", 35)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(ROOT, profile)
                 self.assertEqual(len(files), count)
@@ -712,7 +768,7 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(library.record_page(["--root",str(self.host),"--id",row["id"]]),0)
         self.assertIn("[Canonical JSON](../records/IDEA-000001.json)",output.getvalue())
         self.assertNotIn("Host-retained stale page",output.getvalue())
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic", 25),("tools", 28),("full", 35),("auto", 35)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(ROOT,profile)
                 self.assertEqual(len(files),count)
@@ -738,7 +794,7 @@ class AdopterProfiles(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             self.assertEqual(library.category_navigation(self.host,args,argparse.ArgumentParser()),0)
         self.assertEqual(json.loads(output.getvalue())["pagination"]["total_matches"],1)
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic", 25),("tools", 28),("full", 35),("auto", 35)):
             self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
             self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
@@ -760,11 +816,290 @@ class AdopterProfiles(unittest.TestCase):
                 self.assertEqual(library.project_map(["--root",str(self.host),"--format",fmt]),0)
             self.assertNotIn("Host-owned map",output.getvalue())
             self.assertNotIn("Host-owned packet",output.getvalue())
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic", 25),("tools", 28),("full", 35),("auto", 35)):
             self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
             self.assertEqual(Path("tools/library.py") in adopter.candidates(ROOT,profile),profile!="basic")
             self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
+
+
+    def test_polyform_reference_bytes(self):
+        import hashlib
+        for name in ("LICENSE", "PROVENISTEM-LICENSE.md"):
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(),
+                             "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e")
+
+    def test_preserved_mit_notice_bytes(self):
+        import hashlib
+        self.assertEqual(hashlib.sha256((ROOT / "MIT-LICENSE.md").read_bytes()).hexdigest(),
+                         "c12fd1b8185dd55dc131bce9529719650d928b3b2d92016d721ff8258e083c93")
+
+    def test_legal_bundle_required_all_profiles(self):
+        names = {"LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"}
+        self.assertEqual(set(adopter.LICENSE_DIGESTS), names)
+        for profile in ("basic", "tools", "full", "auto"):
+            self.assertTrue(names <= {p.as_posix() for p in adopter.candidates(ROOT, profile)})
+
+    def test_missing_mit_preservation_notice_blocks_plan(self):
+        source = self.root / "missing-mit"
+        shutil.copytree(ROOT, source)
+        (source / "MIT-LICENSE.md").unlink()
+        for profile in ("basic", "tools", "full", "auto"):
+            dest = self.root / ("blocked-" + profile)
+            with self.assertRaisesRegex(ValueError, "MIT-LICENSE"):
+                adopter.plan(source, dest, profile)
+            self.assertFalse(dest.exists())
+
+    def test_legacy_mit_license_requires_review(self):
+        (self.host / "LICENSE").write_bytes((ROOT / "MIT-LICENSE.md").read_bytes())
+        before = {p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        for profile in ("basic", "tools", "full", "auto"):
+            plan = adopter.plan(ROOT, self.host, profile)
+            actions = {e["path"]: e["action"] for e in plan["entries"]}
+            self.assertEqual(actions["LICENSE"], "REVIEW_LOCAL_DIFFERENCE")
+            self.assertEqual(actions["MIT-LICENSE.md"], "ADD")
+            self.assertFalse(plan["writes"])
+        self.assertEqual(before, {p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()})
+
+    def test_host_mit_notice_collision_preserved(self):
+        target = self.host / "MIT-LICENSE.md"
+        target.write_bytes(b"HOST OWNED MIT NOTICE")
+        for profile in ("basic", "tools", "full", "auto"):
+            plan = adopter.plan(ROOT, self.host, profile)
+            self.assertEqual({e["path"]: e["action"] for e in plan["entries"]}["MIT-LICENSE.md"],
+                             "REVIEW_LOCAL_DIFFERENCE")
+            self.assertFalse(plan["writes"])
+            self.assertEqual(target.read_bytes(), b"HOST OWNED MIT NOTICE")
+
+    def test_already_migrated_legal_bundle_is_stable(self):
+        for name in ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"):
+            shutil.copyfile(ROOT / name, self.host / name)
+        plan = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(plan, adopter.plan(ROOT, self.host, "full"))
+        actions = {e["path"]: e["action"] for e in plan["entries"]}
+        for name in adopter.LICENSE_DIGESTS:
+            self.assertEqual(actions[name], "SAME")
+        self.assertFalse(plan["writes"])
+
+    def test_manifest_extra_managed_file_rejected(self):
+        source = self.root / "extra-source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        (source / "templates/unexpected.txt").write_bytes(b"SYNTHETIC PRIVATE")
+        dest = self.root / "extra-dest"
+        with self.assertRaises(ValueError):
+            adopter.plan(source, dest, "full")
+        self.assertFalse(dest.exists())
+
+    def manifest_fixture(self):
+        source = self.root / "manifest-source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        return source
+
+    def manifest_value(self, source):
+        return json.loads((source / adopter.MANIFEST).read_bytes())
+
+    def write_manifest_fixture(self, source, value):
+        (source / adopter.MANIFEST).write_bytes(
+            (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode("utf-8"))
+
+    def assert_manifest_blocked(self, source, profile="full", pin=None):
+        dest = self.root / "manifest-dest"
+        args = [str(dest), "--source", str(source), "--profile", profile]
+        if pin is not None:
+            args += ["--expect-manifest-sha256", pin]
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(adopter.main(args), 2)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertFalse(result["writes"])
+        self.assertNotIn("entries", result)
+        self.assertFalse(dest.exists())
+
+    def test_manifest_exact_inventory(self):
+        value = self.manifest_value(ROOT)
+        actual = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts}
+        self.assertEqual(set(row["path"] for row in value["files"]) | {adopter.MANIFEST}, actual)
+        self.assertEqual(len(value["files"]), 34)
+        for profile, count, groups in (("basic", 25, {"basic"}),
+                                        ("tools", 28, {"basic", "tools"}),
+                                        ("full", 35, {"basic", "tools", "full"})):
+            selected = {row["path"] for row in value["files"] if row["group"] in groups}
+            self.assertEqual(len(selected) + 1, count)
+            self.assertEqual(set(p.as_posix() for p in adopter.candidates(ROOT, profile)),
+                             selected | {adopter.MANIFEST})
+            if profile == "basic":
+                self.assertEqual(selected | {adopter.MANIFEST}, set(BASIC_PATHS))
+        for row in value["files"]:
+            raw = (ROOT / row["path"]).read_bytes()
+            self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()),
+                             (row["size_bytes"], row["sha256"]))
+
+    def test_manifest_deterministic_bytes(self):
+        path = ROOT / adopter.MANIFEST
+        raw = path.read_bytes()
+        value = self.manifest_value(ROOT)
+        self.assertEqual(raw, adopter.canonical_manifest(value))
+        self.assertEqual([r["path"] for r in value["files"]],
+                         sorted(r["path"] for r in value["files"]))
+        self.assertEqual(adopter.candidates(ROOT), adopter.candidates(ROOT))
+        self.assertEqual(raw, path.read_bytes())
+
+    def test_manifest_duplicate_keys_rejected(self):
+        source = self.manifest_fixture()
+        path = source / adopter.MANIFEST
+        raw = path.read_bytes()
+        for modified in (b'{"schema":"duplicate",' + raw[1:],
+                         raw.replace(b'"group":', b'"group":"basic","group":', 1)):
+            path.write_bytes(modified)
+            self.assert_manifest_blocked(source)
+
+    def test_manifest_unknown_fields_rejected(self):
+        source = self.manifest_fixture()
+        raw = (ROOT / adopter.MANIFEST).read_bytes()
+        changes = (("schema", "unknown"), ("version", "old"), ("extra", True),
+                   ("profiles", {"basic": True, "tools": 28, "full": 35}), ("files", {}))
+        for field, item in changes:
+            value = json.loads(raw)
+            value[field] = item
+            self.write_manifest_fixture(source, value)
+            self.assert_manifest_blocked(source)
+        for field, item in (("size_bytes", True), ("size_bytes", -1),
+                            ("size_bytes", adopter.PAYLOAD_MAX + 1), ("sha256", "Z" * 64),
+                            ("group", "unexpected"), ("extra", 0)):
+            value = json.loads(raw)
+            value["files"][0][field] = item
+            self.write_manifest_fixture(source, value)
+            self.assert_manifest_blocked(source)
+        value = json.loads(raw)
+        for row in value["files"][:5]:
+            row["size_bytes"] = adopter.PAYLOAD_MAX
+        self.write_manifest_fixture(source, value)
+        self.assert_manifest_blocked(source)
+        for modified in (raw + b" ", b" " * (adopter.MANIFEST_MAX + 1), b"\xff",
+                         b"[" * 2000 + b"]" * 2000):
+            (source / adopter.MANIFEST).write_bytes(modified)
+            self.assert_manifest_blocked(source)
+
+    def test_manifest_unsafe_paths_rejected(self):
+        source = self.manifest_fixture()
+        for name in ("../private", "/absolute", "C:/drive", "ideas\\records\\a",
+                     "ideas//INDEX.md", "ideas/./INDEX.md", "LICENSE.", "CON", "IDEAS/INDEX.md"):
+            value = self.manifest_value(ROOT)
+            value["files"][0]["path"] = name
+            self.write_manifest_fixture(source, value)
+            self.assert_manifest_blocked(source)
+
+    def test_manifest_duplicate_paths_rejected(self):
+        source = self.manifest_fixture()
+        for variant in (False, True):
+            value = self.manifest_value(ROOT)
+            name = value["files"][0]["path"]
+            value["files"][1]["path"] = name.swapcase() if variant else name
+            self.write_manifest_fixture(source, value)
+            self.assert_manifest_blocked(source)
+
+    def test_manifest_payload_digest_mismatch(self):
+        source = self.manifest_fixture()
+        path = source / "templates/idea.example.json"
+        raw = path.read_bytes()
+        path.write_bytes(b"X" + raw[1:])
+        for profile in adopter.PROFILES:
+            self.assert_manifest_blocked(source, profile)
+
+    def test_manifest_payload_size_mismatch(self):
+        source = self.manifest_fixture()
+        path = source / "README.md"
+        path.write_bytes(path.read_bytes() + b"x")
+        self.assert_manifest_blocked(source)
+
+    def test_manifest_expected_digest_mismatch(self):
+        source = self.manifest_fixture()
+        raw = (source / adopter.MANIFEST).read_bytes()
+        for pin in ("0" * 64, "invalid"):
+            self.assert_manifest_blocked(source, pin=pin)
+        # Changing both bytes and their manifest can be internally consistent,
+        # but cannot satisfy a separately trusted old manifest pin.
+        value = self.manifest_value(source)
+        path = source / "templates/idea.example.json"
+        data = path.read_bytes() + b" "
+        path.write_bytes(data)
+        row = next(r for r in value["files"] if r["path"] == "templates/idea.example.json")
+        row.update(size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+        self.write_manifest_fixture(source, value)
+        self.assert_manifest_blocked(source, pin=hashlib.sha256(raw).hexdigest())
+        self.assertEqual(len(adopter.candidates(source, "basic")), 25)
+
+    def test_manifest_extra_managed_directory_rejected(self):
+        source = self.manifest_fixture()
+        for folder in ("ideas/schema/extra", "features/pages", "templates/hidden", "docs/extra",
+                       "tools/extra", "tests/extra", "tests/__pycache__"):
+            path = source / folder
+            path.mkdir()
+            self.assert_manifest_blocked(source)
+            if folder.startswith(("tools/", "tests/")):
+                self.assertEqual(len(adopter.candidates(source, "basic")), 25)
+            path.rmdir()
+
+    def test_manifest_populated_source_rejected(self):
+        source = self.manifest_fixture()
+        for section, record in (("ideas", "IDEA-000001"), ("features", "FEAT-000001")):
+            path = source / section / "records" / (record + ".json")
+            path.write_bytes(b'{"synthetic":"private"}')
+            for profile in adopter.PROFILES:
+                self.assert_manifest_blocked(source, profile)
+            path.unlink()
+
+    def test_manifest_modified_starter_index_rejected(self):
+        source = self.manifest_fixture()
+        for name in ("ideas/INDEX.md", "features/INDEX.md", "ideas/records/.gitkeep"):
+            path = source / name
+            raw = path.read_bytes()
+            path.write_bytes(raw + b"synthetic")
+            self.assert_manifest_blocked(source)
+            # Even a rewritten manifest cannot make non-neutral index/placeholder eligible.
+            value = self.manifest_value(ROOT)
+            row = next(r for r in value["files"] if r["path"] == name)
+            data = path.read_bytes()
+            row.update(size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            self.write_manifest_fixture(source, value)
+            self.assert_manifest_blocked(source)
+            path.write_bytes(raw)
+            (source / adopter.MANIFEST).write_bytes((ROOT / adopter.MANIFEST).read_bytes())
+
+    def test_manifest_missing_or_wrong_type_rejected(self):
+        source = self.manifest_fixture()
+        path = source / adopter.MANIFEST
+        path.unlink()
+        self.assert_manifest_blocked(source)
+        path.mkdir()
+        self.assert_manifest_blocked(source)
+        path.rmdir()
+        try:
+            path.symlink_to(ROOT / adopter.MANIFEST)
+        except (OSError, NotImplementedError):
+            return  # Missing and directory cases exercised even without link privilege.
+        self.assert_manifest_blocked(source)
+
+    def test_manifest_plan_preserves_host_and_source(self):
+        source = self.manifest_fixture()
+        (source / "outside-private.txt").write_bytes(b"SYNTHETIC EXCLUDED")
+        self.put("ideas", self.example("idea"))
+        (self.host / adopter.MANIFEST).write_bytes(b"HOST LOCAL MANIFEST")
+        def state(root):
+            return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None
+                    for p in root.rglob("*")}
+        before_source, before_host = state(source), state(self.host)
+        pin = hashlib.sha256((source / adopter.MANIFEST).read_bytes()).hexdigest()
+        plan = adopter.verified_plan(source, self.host, "full", pin)
+        actions = {r["path"]: r["action"] for r in plan["entries"]}
+        self.assertEqual(actions[adopter.MANIFEST], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertEqual(actions["ideas/INDEX.md"], "KEEP_HOST")
+        self.assertNotIn("ideas/records/IDEA-000001.json", actions)
+        self.assertNotIn("outside-private.txt", actions)
+        self.assertFalse(plan["writes"])
+        self.assertEqual((before_source, before_host), (state(source), state(self.host)))
 
 
 if __name__ == "__main__":
