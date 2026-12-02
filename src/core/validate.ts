@@ -49,6 +49,26 @@ function deepFreeze<T>(x:T):T{
  return x;
 }
 function bytesEqual(a:Uint8Array,b:Uint8Array){return a.length===b.length&&a.every((v,i)=>v===b[i])}
+// Use native view slots, never shadowable properties on caller-owned views.
+const typedArrayPrototype=Object.getPrototypeOf(Uint8Array.prototype);
+const intrinsicViewTag=Object.getOwnPropertyDescriptor(typedArrayPrototype,Symbol.toStringTag)!.get!;
+const intrinsicViewBuffer=Object.getOwnPropertyDescriptor(typedArrayPrototype,"buffer")!.get!;
+const intrinsicViewLength=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteLength")!.get!;
+const intrinsicViewOffset=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteOffset")!.get!;
+const intrinsicBufferLength=Object.getOwnPropertyDescriptor(ArrayBuffer.prototype,"byteLength")!.get!;
+const intrinsicViewValues=Uint8Array.prototype.values;
+type ByteView={buffer:ArrayBuffer;length:number;offset:number};
+function inspectByteView(value:unknown):ByteView|undefined{
+ try{
+   if(intrinsicViewTag.call(value)!=="Uint8Array")return undefined;
+   const buffer=intrinsicViewBuffer.call(value) as ArrayBuffer;
+   const capacity=intrinsicBufferLength.call(buffer) as number; // Reject shared backing stores.
+   intrinsicViewValues.call(value as Uint8Array); // Reject detached and out-of-bounds views.
+   const length=intrinsicViewLength.call(value) as number,offset=intrinsicViewOffset.call(value) as number;
+   if(offset+length>capacity)return undefined;
+   return {buffer,length,offset};
+ }catch{return undefined}
+}
 // Capture and charge every supplied unit, including duplicates, before building a lookup.
 export function captureUnitRegistry(input:unknown):Checked<{units:readonly string[];bytes:number}>{
  const units=input===undefined?[]:input;
@@ -77,23 +97,25 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
  const registry=captureUnitRegistry(registered_units);
  if(registry.status!=="PASS")return registry;
  // Admit the exact count and byte total before parse, hash or byte copying.
- const admitted:{pin:PinnedRecord;length:number}[]=[];let total=0;
+ const admitted:{pin:PinnedRecord;view:ByteView}[]=[];let total=0;
  for(let i=0;i<count;i++){
    const e=entries[i];
    if(!e)return no("shape_inventory_entry","semantic");
    const {id,revision,type,sha256:pinDigest,bytes}=e;
-   if(!(bytes instanceof Uint8Array)||!(bytes.buffer instanceof ArrayBuffer))return no("shape_inventory_entry","semantic");
-   const length=bytes.byteLength;
-   if(length>MAX_RECORD_BYTES)return no("resource_record_bytes","semantic");
-   total+=length;if(total>MAX_INVENTORY_BYTES)return no("resource_aggregate_bytes","semantic");
-   admitted.push({pin:{id,revision,type,sha256:pinDigest,bytes},length});
+   const view=inspectByteView(bytes);
+   if(!view)return no("shape_inventory_entry","semantic");
+   if(view.length>MAX_RECORD_BYTES)return no("resource_record_bytes","semantic");
+   total+=view.length;if(total>MAX_INVENTORY_BYTES)return no("resource_aggregate_bytes","semantic");
+   admitted.push({pin:{id,revision,type,sha256:pinDigest,bytes},view});
  }
  // Own every admitted byte and scalar before any asynchronous adapter call.
  const snapshot:PinnedRecord[]=[];
  try{
-   for(const {pin,length} of admitted){
-     const bytes=new Uint8Array(pin.bytes);
-     if(bytes.byteLength!==length)return no("shape_inventory_entry","semantic");
+   for(const {pin,view} of admitted){
+     const current=inspectByteView(pin.bytes);
+     if(!current||current.buffer!==view.buffer||current.offset!==view.offset||current.length!==view.length)return no("shape_inventory_entry","semantic");
+     // The explicit, fixed-length source view cannot copy beyond the charged range.
+     const bytes=new Uint8Array(new Uint8Array(view.buffer,view.offset,view.length));
      snapshot.push({...pin,bytes});
    }
  }catch{return no("shape_inventory_entry","semantic")}
