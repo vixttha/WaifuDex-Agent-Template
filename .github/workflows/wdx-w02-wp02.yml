@@ -1,0 +1,56 @@
+name: WDX W02 WP02 test-first qualification
+on:
+  push:
+    branches: [verify/wdx-w02-wp02-3]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6667244c4a36ea11a39271d900eac166ba3ae1c9
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Expected WP02 RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "6667244c4a36ea11a39271d900eac166ba3ae1c9"
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap tests/unit/schema.test.mjs > red.log 2>&1
+          status=$?
+          set -e
+          cat red.log
+          test "$status" = 1
+          grep -F '# pass 3' red.log
+          grep -F '# fail 5' red.log
+          grep -F 'WP02 missing registry' red.log
+          rm red.log
+          echo WDX_WP02_RED 6667244c4a36ea11a39271d900eac166ba3ae1c9 ca60ce3b0a7b49eb45a9563d69d8509759519359
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ff56a2b63152a634c2b56dc5c94e019d50344b12
+          persist-credentials: false
+      - name: Exact WP02 GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ff56a2b63152a634c2b56dc5c94e019d50344b12"
+          test "$(git rev-parse HEAD^{tree})" = "9a4ad17c2fc77c5c85009136d1380d772de85d78"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node --test --test-reporter=tap tests/unit/schema.test.mjs
+          git diff --exit-code
+          echo WDX_WP02_GREEN ff56a2b63152a634c2b56dc5c94e019d50344b12 9a4ad17c2fc77c5c85009136d1380d772de85d78
