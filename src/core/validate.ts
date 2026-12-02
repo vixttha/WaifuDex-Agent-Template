@@ -1,11 +1,16 @@
 // Structural and semantic verification are separate. No canonical mutation or I/O.
 import * as validators from "../../dist/validators.mjs";
 import type {RecordEnvelope,RecordType,Json,Result,Issue,HashAdapter} from "./types.js";
-import {parseRecord,MAX_RECORD_BYTES} from "./parse.js";
+import {parseRecord,MAX_RECORD_BYTES,validText} from "./parse.js";
 import {canonicalBytes,digestRecord} from "./canonical.js";
 import {object,issue,ordered,keyOf,collectLinks,dependencyCycle,semanticFields,compareTime,UUID_PATTERN,DIGEST_PATTERN,type VerifiedRecord} from "./references.js";
 export const MAX_RECORD_VERSIONS=5000;
 export const MAX_INVENTORY_BYTES=128*1024*1024;
+// Internal auxiliary admission policy; the public index is unchanged.
+export const MAX_AUXILIARY_BYTES=16*1024*1024;
+export const MAX_HISTORY_ROWS=100000;
+const MAX_UNIT_ENTRIES=5000;
+const unitEncoder=new TextEncoder();
 export interface PinnedRecord {readonly id:string;readonly revision:number;readonly type:RecordType;readonly sha256:string;readonly bytes:Uint8Array}
 export interface ValidationContext {
  readonly collection_id:string;readonly sha256:HashAdapter;readonly registered_units?:readonly string[];
@@ -44,26 +49,62 @@ function deepFreeze<T>(x:T):T{
  return x;
 }
 function bytesEqual(a:Uint8Array,b:Uint8Array){return a.length===b.length&&a.every((v,i)=>v===b[i])}
-export async function validateInventory(entries:readonly PinnedRecord[],context:ValidationContext):Promise<Checked<ValidatedInventory>>{
- if(!Array.isArray(entries)||!context||typeof context.collection_id!=="string"||!UUID_PATTERN.test(context.collection_id)||typeof context.sha256!=="function")return no("scope_context","semantic","/","BLOCKED");
- if(entries.length>MAX_RECORD_VERSIONS)return no("resource_record_count","semantic");
- if(context.observed_context_digest!==undefined&&!DIGEST_PATTERN.test(context.observed_context_digest))return no("scope_context_digest","semantic","/","BLOCKED");
- if(context.expected_context_digest!==undefined&&(!DIGEST_PATTERN.test(context.expected_context_digest)||context.expected_context_digest!==context.observed_context_digest))return no("scope_context_digest","semantic","/","BLOCKED");
- const units=context.registered_units??[];
- if(!Array.isArray(units)||units.some(x=>typeof x!=="string"||!/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/.test(x)))return no("scope_unit_registry","semantic","/","BLOCKED");
- let total=0;
- for(const e of entries){
-   if(!e||!(e.bytes instanceof Uint8Array))return no("shape_inventory_entry","semantic");
-   if(e.bytes.length>MAX_RECORD_BYTES)return no("resource_record_bytes","semantic");
-   total+=e.bytes.length;if(total>MAX_INVENTORY_BYTES)return no("resource_aggregate_bytes","semantic");
+// Capture and charge every supplied unit, including duplicates, before building a lookup.
+export function captureUnitRegistry(input:unknown):Checked<{units:readonly string[];bytes:number}>{
+ const units=input===undefined?[]:input;
+ if(!Array.isArray(units))return no("scope_unit_registry","semantic","/","BLOCKED");
+ const count=units.length;
+ if(count>MAX_UNIT_ENTRIES)return no("resource_unit_count","semantic","/","BLOCKED");
+ const captured:string[]=[];let bytes=0;
+ for(let i=0;i<count;i++){
+   const unit:unknown=units[i];
+   if(typeof unit!=="string"||!validText(unit))return no("scope_unit_registry","semantic","/","BLOCKED");
+   bytes+=unitEncoder.encode(unit).byteLength;
+   if(bytes>MAX_AUXILIARY_BYTES)return no("resource_auxiliary_bytes","semantic","/","BLOCKED");
+   if(!/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/.test(unit))return no("scope_unit_registry","semantic","/","BLOCKED");
+   captured.push(unit);
  }
+ return ok("semantic",{units:captured,bytes});
+}
+export async function validateInventory(entries:readonly PinnedRecord[],context:ValidationContext):Promise<Checked<ValidatedInventory>>{
+ if(!Array.isArray(entries)||!context)return no("scope_context","semantic","/","BLOCKED");
+ const {collection_id,sha256,expected_context_digest,observed_context_digest,registered_units}=context;
+ if(typeof collection_id!=="string"||!UUID_PATTERN.test(collection_id)||typeof sha256!=="function")return no("scope_context","semantic","/","BLOCKED");
+ const count=entries.length;
+ if(count>MAX_RECORD_VERSIONS)return no("resource_record_count","semantic");
+ if(observed_context_digest!==undefined&&(typeof observed_context_digest!=="string"||!DIGEST_PATTERN.test(observed_context_digest)))return no("scope_context_digest","semantic","/","BLOCKED");
+ if(expected_context_digest!==undefined&&(typeof expected_context_digest!=="string"||!DIGEST_PATTERN.test(expected_context_digest)||expected_context_digest!==observed_context_digest))return no("scope_context_digest","semantic","/","BLOCKED");
+ const registry=captureUnitRegistry(registered_units);
+ if(registry.status!=="PASS")return registry;
+ // Admit the exact count and byte total before parse, hash or byte copying.
+ const admitted:{pin:PinnedRecord;length:number}[]=[];let total=0;
+ for(let i=0;i<count;i++){
+   const e=entries[i];
+   if(!e)return no("shape_inventory_entry","semantic");
+   const {id,revision,type,sha256:pinDigest,bytes}=e;
+   if(!(bytes instanceof Uint8Array)||!(bytes.buffer instanceof ArrayBuffer))return no("shape_inventory_entry","semantic");
+   const length=bytes.byteLength;
+   if(length>MAX_RECORD_BYTES)return no("resource_record_bytes","semantic");
+   total+=length;if(total>MAX_INVENTORY_BYTES)return no("resource_aggregate_bytes","semantic");
+   admitted.push({pin:{id,revision,type,sha256:pinDigest,bytes},length});
+ }
+ // Own every admitted byte and scalar before any asynchronous adapter call.
+ const snapshot:PinnedRecord[]=[];
+ try{
+   for(const {pin,length} of admitted){
+     const bytes=new Uint8Array(pin.bytes);
+     if(bytes.byteLength!==length)return no("shape_inventory_entry","semantic");
+     snapshot.push({...pin,bytes});
+   }
+ }catch{return no("shape_inventory_entry","semantic")}
+ const units=new Set(registry.value.units);
  const byKey=new Map<string,{entry:VerifiedRecord;raw:Uint8Array;path:string}>(),byId=new Map<string,RecordType>(),display=new Map<string,string>();
  const errors:Issue[]=[];let blocked=false;
  const add=(code:string,path:string,action="Reconcile the exact inventory and references.")=>errors.push(issue(code,path,action));
- for(let i=0;i<entries.length;i++){
-   const pin=entries[i];const path="/records/"+i;
+ for(let i=0;i<snapshot.length;i++){
+   const pin=snapshot[i];const path="/records/"+i;
    if(!pin||typeof pin.id!=="string"||!UUID_PATTERN.test(pin.id)||!Number.isSafeInteger(pin.revision)||pin.revision<1||!typeNames.has(pin.type)||typeof pin.sha256!=="string"||!DIGEST_PATTERN.test(pin.sha256)){add("shape_inventory_pin",path);continue}
-   const raw=new Uint8Array(pin.bytes);
+   const raw=pin.bytes;
    const parsed=parseRecord(raw);
    if(parsed.status!=="PASS"){for(const q of parsed.issues)add(q.code,path,q.required_action);continue}
    const shape=validateShape(parsed.value);
@@ -75,7 +116,7 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
      if(prior.entry.sha256!==pin.sha256||!bytesEqual(prior.raw,raw))add("conflict_record_version",path);
      continue;
    }
-   const calculated=await digestRecord(rec,context.sha256);
+   const calculated=await digestRecord(rec,sha256);
    if(calculated.status!=="PASS"){blocked=true;add("unavailable_hash",path);continue}
    if(calculated.value!==pin.sha256){add("digest_mismatch",path);continue}
    const priorType=byId.get(rec.id);
@@ -85,10 +126,10 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
    byId.set(rec.id,rec.record_type);display.set(rec.display_id,rec.id);
    byKey.set(key,{entry:{record:rec,sha256:pin.sha256},raw,path});
    if(Object.values(rec.extensions).some(x=>x.required)){blocked=true;add("compatibility_required_extension",path+"/extensions","Required extensions are not executable in W02.")}
-   errors.push(...semanticFields(rec,path,new Set(units)));
+   errors.push(...semanticFields(rec,path,units));
  }
  if(errors.length)return {status:blocked?"BLOCKED":"FAIL",phase:"semantic",issues:ordered(errors),schema_version:"1.0.0",profile:"wdx-ucms-w02"};
- if(byId.get(context.collection_id)!=="collection")add("scope_collection_missing","/collection_id");
+ if(byId.get(collection_id)!=="collection")add("scope_collection_missing","/collection_id");
  const edges=new Map<string,Set<string>>();
  for(const [key,row] of byKey){
    const rec=row.entry.record,path=row.path;
@@ -123,13 +164,13 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
      if(!type)add("missing_identity",path+link.path);else if(link.type&&link.type!==type)add("identity_ref_type",path+link.path);
    }
    if(rec.record_type==="character"){
-     if(rec.payload.collection_id!==context.collection_id)add("scope_home_collection",path+"/payload/collection_id");
+     if(rec.payload.collection_id!==collection_id)add("scope_home_collection",path+"/payload/collection_id");
      const initial=rec.payload.initial_provenance;
      if(!rec.provenance.some(x=>x.id===initial.id&&x.revision===initial.revision&&x.type===initial.type&&x.sha256===initial.sha256))add("missing_initial_provenance",path+"/provenance");
    }
  }
  if(dependencyCycle(edges))add("conflict_dependency_cycle","/records");
  if(errors.length)return {status:"FAIL",phase:"semantic",issues:ordered(errors),schema_version:"1.0.0",profile:"wdx-ucms-w02"};
- const value:ValidatedInventory={collection_id:context.collection_id,entries:[...byKey.values()].map(x=>x.entry),schema_version:"1.0.0",profile:"wdx-ucms-w02",...(context.observed_context_digest!==undefined?{observed_context_digest:context.observed_context_digest}:{}),...(context.expected_context_digest!==undefined?{expected_context_digest:context.expected_context_digest}:{})};
+ const value:ValidatedInventory={collection_id,entries:[...byKey.values()].map(x=>x.entry),schema_version:"1.0.0",profile:"wdx-ucms-w02",...(observed_context_digest!==undefined?{observed_context_digest}:{}),...(expected_context_digest!==undefined?{expected_context_digest}:{})};
  deepFreeze(value);brand.add(value);return ok("semantic",value);
 }

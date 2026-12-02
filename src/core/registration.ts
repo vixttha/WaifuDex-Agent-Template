@@ -3,7 +3,7 @@
 import type {Character,CharacterRevision,DomainMap,Extensions,HashAdapter,Issue,Json,RecordEnvelope,Ref_source,Ref_character_revision,Result} from "./types.js";
 import {canonicalBytes,digestRecord} from "./canonical.js";
 import {parseRecord,validText} from "./parse.js";
-import {validateInventory,validateShape,isValidatedInventory,type PinnedRecord,type ValidatedInventory} from "./validate.js";
+import {validateInventory,validateShape,isValidatedInventory,captureUnitRegistry,MAX_RECORD_VERSIONS,MAX_INVENTORY_BYTES,MAX_AUXILIARY_BYTES,MAX_HISTORY_ROWS,type PinnedRecord,type ValidatedInventory} from "./validate.js";
 import {object,issue,ordered,timestamp,canonicalLanguage,UUID_PATTERN,DIGEST_PATTERN} from "./references.js";
 import {completeness,suggestMissing,REGISTRATION_PROFILE,type Completeness,type MissingField} from "./completeness.js";
 type Payload=Character["payload"];
@@ -52,11 +52,9 @@ function normalizeLocalizedTree(node:unknown):void{
  for(const v of Object.values(node))normalizeLocalizedTree(v);
 }
 function sourceKeys(r:Character):Set<string>{
- const p=r.payload.origin,keys=new Set<string>();
- if(p.kind==="original")return keys;
- const labels=(claim:typeof p.source_identity)=>claim?.status==="confirmed"||claim?.status==="proposed"?claim.value.map(v=>normalize(v.value)):[];
- const worlds=labels(p.universe),identities=labels(p.source_identity);
- for(const id of identities){keys.add("identity:"+id);for(const w of worlds)keys.add("world:"+w+":"+id)}
+ const origin=r.payload.origin,claim=origin.source_identity,keys=new Set<string>();
+ if(origin.kind==="original"||!(claim?.status==="confirmed"||claim?.status==="proposed"))return keys;
+ for(const label of claim.value)keys.add(normalize(label.value));
  return keys;
 }
 function underageConflict(input:RegistrationInput):boolean{
@@ -73,15 +71,34 @@ function underageConflict(input:RegistrationInput):boolean{
  return false;
 }
 export async function prepareRegistration(input:RegistrationInput,inventory:ValidatedInventory,context:RegistrationContext):Promise<Result<RegistrationCandidate>>{
- if(!isValidatedInventory(inventory)||!context||context.operation!=="prepare_registration"||context.collection_id!==inventory.collection_id||!UUID_PATTERN.test(context.collection_id)||typeof context.allocate_uuid!=="function"||typeof context.now!=="function"||typeof context.sha256!=="function")return no("scope_registration","/","BLOCKED");
- if(context.expected_context_digest!==inventory.expected_context_digest||context.observed_context_digest!==inventory.observed_context_digest||(context.expected_context_digest!==undefined&&(!DIGEST_PATTERN.test(context.expected_context_digest)||context.expected_context_digest!==context.observed_context_digest)))return no("scope_context_digest","/","BLOCKED");
- if(!context.history||context.history.complete!==true||!Array.isArray(context.history.identities))return no("scope_identity_history","/","BLOCKED");
- const used=new Set<string>(),displayOwners=new Map<string,string>(),historyPairs=new Set<string>(),max=new Map<string,bigint>();
- for(const row of context.history.identities){
-   if(!row||typeof row.id!=="string"||!UUID_PATTERN.test(row.id)||typeof row.display_id!=="string"||!validText(row.display_id)||!displayPattern.test(row.display_id))return no("scope_identity_history","/","BLOCKED");
+ if(!isValidatedInventory(inventory)||!context)return no("scope_registration","/","BLOCKED");
+ // Capture caller-owned context before invoking any trusted adapter or awaiting a hash.
+ const {operation,collection_id,history,allocate_uuid,now:clock,sha256,registered_units,expected_context_digest,observed_context_digest}=context;
+ if(operation!=="prepare_registration"||collection_id!==inventory.collection_id||!UUID_PATTERN.test(collection_id)||typeof allocate_uuid!=="function"||typeof clock!=="function"||typeof sha256!=="function")return no("scope_registration","/","BLOCKED");
+ if(expected_context_digest!==inventory.expected_context_digest||observed_context_digest!==inventory.observed_context_digest||(expected_context_digest!==undefined&&(!DIGEST_PATTERN.test(expected_context_digest)||expected_context_digest!==observed_context_digest)))return no("scope_context_digest","/","BLOCKED");
+ if(!history||history.complete!==true||!Array.isArray(history.identities))return no("scope_identity_history","/","BLOCKED");
+ const rows=history.identities,count=rows.length;
+ if(count>MAX_HISTORY_ROWS)return no("resource_history_count","/","BLOCKED");
+ const registry=captureUnitRegistry(registered_units);
+ if(registry.status!=="PASS")return no(registry.issues[0]?.code??"scope_unit_registry","/","BLOCKED");
+ const capturedHistory:HistoricalIdentity[]=[];let auxiliaryBytes=registry.value.bytes;
+ for(let i=0;i<count;i++){
+   const row=rows[i];
+   if(!row)return no("scope_identity_history","/","BLOCKED");
+   const {id,display_id}=row;
+   if(typeof id!=="string"||!UUID_PATTERN.test(id)||typeof display_id!=="string"||!validText(display_id)||!displayPattern.test(display_id))return no("scope_identity_history","/","BLOCKED");
+   // Valid UUID and display-ID grammars are ASCII, so length is exact UTF-8 bytes.
+   auxiliaryBytes+=id.length+display_id.length;
+   if(auxiliaryBytes>MAX_AUXILIARY_BYTES)return no("resource_auxiliary_bytes","/","BLOCKED");
+   capturedHistory.push({id,display_id});
+ }
+ const used=new Set<string>(),displayOwners=new Map<string,string>(),historyPairs=new Set<string>(),max=new Map<string,string>();
+ for(const row of capturedHistory){
    const owner=displayOwners.get(row.display_id);if(owner&&owner!==row.id)return no("conflict_historical_display","/","BLOCKED");
    used.add(row.id);displayOwners.set(row.display_id,row.id);historyPairs.add(row.id+"|"+row.display_id);
-   const split=row.display_id.split("-"),prefix=split[1]!,n=BigInt(split[2]!);if(n>(max.get(prefix)??0n))max.set(prefix,n);
+   const split=row.display_id.split("-"),prefix=split[1]!,digits=split[2]!.replace(/^0+/,""),prior=max.get(prefix)??"0";
+   // Compare bounded decimal strings; convert only the winning maxima for allocation.
+   if(digits.length>prior.length||digits.length===prior.length&&digits>prior)max.set(prefix,digits);
  }
  for(const {record} of inventory.entries)if(!historyPairs.has(record.id+"|"+record.display_id))return no("scope_identity_history_incomplete","/","BLOCKED");
  // Clone data through the strict parser, never call methods from an input object.
@@ -101,34 +118,44 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  const sourceRefs=[value.initial_provenance,...value.origin.source_refs,...(value.source_refs??[])];
  if(sourceRefs.some(x=>!object(x)||typeof x.id!=="string"||typeof x.revision!=="number"||x.type!=="source"||typeof x.sha256!=="string"))return no("shape_source_ref","/initial_provenance");
  const provenance=[...new Map(sourceRefs.map(x=>[refKey(x),x])).values()];
- const collection=inventory.entries.filter(x=>x.record.record_type==="collection"&&x.record.id===context.collection_id);
+ const collection=inventory.entries.filter(x=>x.record.record_type==="collection"&&x.record.id===collection_id);
  if(!collection.length)return no("scope_collection_missing","/collection_id","BLOCKED");
  const col=collection.reduce((a,b)=>a.record.revision>b.record.revision?a:b).record;
  // Initial shape probe uses existing context identity/time only; it has no
  // allocation, approval, registration side effect or durable meaning.
- const payload:Payload={display_name:value.display_name,origin:value.origin,adult_age:value.adult_age,maturity:"concept",activity:"active",approval:"draft",initial_provenance:value.initial_provenance,collection_id:context.collection_id,
+ const payload:Payload={display_name:value.display_name,origin:value.origin,adult_age:value.adult_age,maturity:"concept",activity:"active",approval:"draft",initial_provenance:value.initial_provenance,collection_id,
   ...(value.aliases!==undefined?{aliases:value.aliases}:{}),...(value.symbols!==undefined?{symbols:value.symbols}:{}),...(value.origin_relations!==undefined?{origin_relations:value.origin_relations}:{}),...(value.tags!==undefined?{tags:value.tags}:{}),...(value.favorite!==undefined?{favorite:value.favorite}:{}),...(value.rating!==undefined?{rating:value.rating}:{})};
  const common={standard:"WDX-UCMS",schema_version:"1.0.0",revision:1,privacy:"private",created_at:col.created_at,updated_at:col.created_at,provenance,extensions:value.extensions??{}} as const;
  const probe:Character={...common,record_type:"character",id:col.id,display_id:"WDX-CHR-000001",payload};
  const shape=validateShape(probe);
  if(shape.status!=="PASS")return shape;
- if(provenance.some(r=>!inventory.entries.some(x=>x.record.record_type==="source"&&x.record.id===r.id&&x.record.revision===r.revision&&x.sha256===r.sha256)))return no("missing_ref","/initial_provenance");
+ const sourcePins=new Set(inventory.entries.filter(x=>x.record.record_type==="source").map(x=>x.record.id+":"+x.record.revision+":"+x.sha256));
+ if(provenance.some(r=>!sourcePins.has(refKey(r))))return no("missing_ref","/initial_provenance");
  if(value.draft_snapshot!==undefined){
    const draftProbe:CharacterRevision={...common,extensions:{},record_type:"character_revision",id:col.id,display_id:"WDX-REV-000001",payload:{character_id:col.id,parent_refs:[],approval:"draft",snapshot:value.draft_snapshot,source_refs:provenance}};
    if(validateShape(draftProbe).status!=="PASS")return no("shape_snapshot","/draft_snapshot");
  }
  if(underageConflict(value))return no("eligibility_age_conflict","/adult_age");
- const next=(prefix:string)=>"WDX-"+prefix+"-"+((max.get(prefix)??0n)+1n).toString().padStart(6,"0");
+ const next=(prefix:string)=>"WDX-"+prefix+"-"+(BigInt(max.get(prefix)??"0")+1n).toString().padStart(6,"0");
  const characterDisplay=next("CHR"),revisionDisplay=value.draft_snapshot!==undefined?next("REV"):undefined;
  if(!validText(characterDisplay)||(revisionDisplay!==undefined&&!validText(revisionDisplay)))return no("scope_identity_history","/","BLOCKED");
+ // Charge combined count before allocation, then charge canonical bytes incrementally.
+ const inventoryLimit=(code:string)=>({status:"FAIL" as const,phase:"semantic",issues:[issue(code,"/","Resolve the recorded validation condition before proceeding.")],schema_version:"1.0.0" as const,profile:"wdx-ucms-w02" as const});
+ if(inventory.entries.length+(value.draft_snapshot!==undefined?2:1)>MAX_RECORD_VERSIONS)return inventoryLimit("resource_record_count");
+ const inherited:PinnedRecord[]=[];let combinedBytes=0;
+ for(const entry of inventory.entries){
+   const bytes=canonicalBytes(entry.record as unknown as Json);if(bytes.status!=="PASS")return bytes;
+   combinedBytes+=bytes.value.byteLength;if(combinedBytes>MAX_INVENTORY_BYTES)return inventoryLimit("resource_aggregate_bytes");
+   inherited.push({id:entry.record.id,revision:entry.record.revision,type:entry.record.record_type,sha256:entry.sha256,bytes:bytes.value});
+ }
  let now:string|undefined,id:string,revId:string|undefined;
  try{
-   now=normalizedTimestamp(context.now());
+   now=normalizedTimestamp(clock());
    if(!now)return no("unavailable_time","/","BLOCKED");
-   id=context.allocate_uuid();
+   id=allocate_uuid();
    if(typeof id!=="string"||!UUID_PATTERN.test(id)||used.has(id))return no("identity_uuid_collision","/id");
    if(value.draft_snapshot!==undefined){
-     revId=context.allocate_uuid();
+     revId=allocate_uuid();
      if(typeof revId!=="string"||!UUID_PATTERN.test(revId)||revId===id||used.has(revId))return no("identity_uuid_collision","/draft_revision/id");
    }
  }catch{return no("unavailable_allocator","/","BLOCKED")}
@@ -138,7 +165,8 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  async function pin(rec:RecordEnvelope):Promise<Result<PinnedRecord>>{
    const bytes=canonicalBytes(rec as unknown as Json);
    if(bytes.status!=="PASS")return bytes;
-   const hash=await digestRecord(rec,context.sha256);
+   combinedBytes+=bytes.value.byteLength;if(combinedBytes>MAX_INVENTORY_BYTES)return inventoryLimit("resource_aggregate_bytes");
+   const hash=await digestRecord(rec,sha256);
    if(hash.status!=="PASS")return hash;
    return {status:"PASS",phase:"registration",issues:[],value:{id:rec.id,revision:rec.revision,type:rec.record_type,sha256:hash.value,bytes:bytes.value}};
  }
@@ -152,15 +180,9 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  }
  const p=await pin(chr);if(p.status!=="PASS")return p;
  pins.unshift(p.value);
- const inherited:PinnedRecord[]=[];
- for(const entry of inventory.entries){
-   const bytes=canonicalBytes(entry.record as unknown as Json);if(bytes.status!=="PASS")return bytes;
-   inherited.push({id:entry.record.id,revision:entry.record.revision,type:entry.record.record_type,sha256:entry.sha256,bytes:bytes.value});
- }
- const checked=await validateInventory([...inherited,...pins],{collection_id:context.collection_id,sha256:context.sha256,
-  ...(context.registered_units!==undefined?{registered_units:context.registered_units}:{}),
-  ...(context.expected_context_digest!==undefined?{expected_context_digest:context.expected_context_digest}:{}),
-  ...(context.observed_context_digest!==undefined?{observed_context_digest:context.observed_context_digest}:{})});
+ const checked=await validateInventory([...inherited,...pins],{collection_id,sha256,registered_units:registry.value.units,
+  ...(expected_context_digest!==undefined?{expected_context_digest}:{}),
+  ...(observed_context_digest!==undefined?{observed_context_digest}:{})});
  if(checked.status!=="PASS")return checked;
  const comp=completeness(chr,draft?.payload.snapshot,REGISTRATION_PROFILE);if(comp.status!=="PASS")return comp;
  const missing=suggestMissing(chr,draft?.payload.snapshot,REGISTRATION_PROFILE);if(missing.status!=="PASS")return missing;
@@ -169,7 +191,7 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  for(const {record} of inventory.entries){
    if(record.record_type!=="character")continue;
    if([record.payload.display_name,...(record.payload.aliases??[])].some(x=>labels.has(normalize(x))))warnings.push({code:"possible_duplicate_name",path:"/display_name",severity:"warning",required_action:"Review the potential duplicate before accepting the draft."});
-   if([...sourceKeys(record)].some(x=>sources.has(x)))warnings.push({code:"possible_duplicate_source",path:"/origin",severity:"warning",required_action:"Review the source identity; do not merge automatically."});
+   if(sources.size>0&&[...sourceKeys(record)].some(x=>sources.has(x)))warnings.push({code:"possible_duplicate_source",path:"/origin",severity:"warning",required_action:"Review the source identity; do not merge automatically."});
  }
- return {status:"PASS",phase:"registration",issues:ordered(warnings),value:{character:chr,...(draft?{draft_revision:draft}:{}),records:pins,membership_proposal:{collection_id:context.collection_id,add_character_id:id},completeness:comp.value,missing:missing.value,source_intake:"caller_supplied_only",next_action:"owner_review",...(context.expected_context_digest!==undefined?{expected_context_digest:context.expected_context_digest}:{}),...(context.observed_context_digest!==undefined?{observed_context_digest:context.observed_context_digest}:{})}};
+ return {status:"PASS",phase:"registration",issues:ordered(warnings),value:{character:chr,...(draft?{draft_revision:draft}:{}),records:pins,membership_proposal:{collection_id,add_character_id:id},completeness:comp.value,missing:missing.value,source_intake:"caller_supplied_only",next_action:"owner_review",...(expected_context_digest!==undefined?{expected_context_digest}:{}),...(observed_context_digest!==undefined?{observed_context_digest}:{})}};
 }
