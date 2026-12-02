@@ -1,0 +1,64 @@
+name: WDX W02 README exact candidate refresh
+on:
+  push:
+    branches: [verify/wdx-w02-readme-native-refresh]
+permissions: {}
+jobs:
+  advance:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a5eecdc928f21eb75c77b89e688442e18aa8a90b
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native Validate refresh with unchanged fix
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import install,session
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="a5eecdc928f21eb75c77b89e688442e18aa8a90b"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          state=session.load(api,target,"a5eecdc928f21eb75c77b89e688442e18aa8a90b")
+          base="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          candidate="a134d294ec0c0cebbd99767c0a788e5b5d3baaa7"
+          preview="52dd321a187859ca5526b35dd85cddf5343d764d"
+          assert state["product_sha"]==base and state["handoff"]["active"]["issue"]==3
+          ledger=state["ledger"]
+          history=state["handoff"]["history"]
+          assert len(history)==6 and history[-1]["handoff"]["candidate_sha"]=="9438904a54e69c3abf2e3b1c460a341a41a90bf4"
+          assert len(ledger["issues"])==2 and ledger["issues"][0]["state"]=="integrated"
+          assert ledger["issues"][1]["state"]=="in_progress" and len(ledger["issues"][1]["acceptance"])==34
+          assert session.integration_snapshot(api,state,{"candidate_sha":candidate,"pull_request":4})=={"integration_base_sha":base,"integration_merge_sha":preview}
+          previous=state["handoff"]["active"].copy()
+          assert previous["phase"]=="Validate" and previous["candidate_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5" and previous["fix_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5" and previous["evidence"]==[]
+          note="Owner requested fresh README and merge review; exact README-only descendant verified 194/194 in 46960353910; preserve original fix, frozen 34 criteria, 46-path envelope and all prior history. Fresh PR qualification required; no staging or integration."
+          args=["--target",target,"--expected-sha",state["ref"],"advance","--issue","3","--refresh","--note",note]
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          after=session.load(api,target)
+          active=after["handoff"]["active"]
+          assert after["ledger"]==ledger and after["handoff"]["history"][:-1]==history
+          assert after["handoff"]["history"][-1]["handoff"]==previous and after["handoff"]["history"][-1]["disposition"]=="rework"
+          assert active["phase"]=="Validate" and active["candidate_sha"]==candidate and active["fix_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5" and active["pull_request"]==4 and active["evidence"]==[]
+          assert active["integration_base_sha"]==base and active["integration_merge_sha"]==preview
+          print("WDX_README_NATIVE_REFRESH "+json.dumps({"installed_sha":after["ref"],"active":active}),flush=True)
