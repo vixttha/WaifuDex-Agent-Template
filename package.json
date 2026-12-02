@@ -1,0 +1,21 @@
+{
+  "name": "waifudex-agent-template",
+  "version": "0.0.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.23.0"
+  },
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "build": "node build/compile-validators.mjs && tsc -p tsconfig.json",
+    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs tests/unit/semantic.test.mjs tests/unit/registration.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "license": "MIT"
+}

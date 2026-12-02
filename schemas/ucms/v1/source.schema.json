@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:source",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "source"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-SRC-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "source_kind": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "citation": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "rights_status": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Rights"
+        },
+        "observed_at": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+        },
+        "creator_claim": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "source_url": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "license_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "permission_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+        },
+        "notes": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        }
+      },
+      "required": [
+        "source_kind",
+        "citation",
+        "rights_status",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

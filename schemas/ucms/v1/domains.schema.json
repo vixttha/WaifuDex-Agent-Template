@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:domains",
+  "$defs": {
+    "DomainMap": {
+      "type": "object",
+      "properties": {
+        "M01": {
+          "type": "object",
+          "properties": {
+            "display_name": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+            },
+            "aliases": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+            },
+            "species": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "gender": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "symbols": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+            },
+            "origin": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Origin"
+            },
+            "adult_age": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Age"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M02": {
+          "type": "object",
+          "properties": {
+            "face_shape": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "jaw": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "cheekbones": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "eyes": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_7"
+            },
+            "brows": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "lashes": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "nose": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "lips": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "ears": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "expression": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "marks": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M03": {
+          "type": "object",
+          "properties": {
+            "height": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Measure"
+            },
+            "build": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "proportions": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_10"
+            },
+            "anatomy": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_11"
+            },
+            "posture": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "hands": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "feet": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "limbs": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_11"
+            },
+            "measurements": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_10"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M04": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+            },
+            "gradient": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "length": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_MeasureOrText"
+            },
+            "texture": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "thickness": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "style": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "fringe": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "parting": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "accessory_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_item"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M05": {
+          "type": "object",
+          "properties": {
+            "tone": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Color"
+            },
+            "complexion": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "marks": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+            },
+            "freckles": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "scars": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+            },
+            "tattoos": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M06": {
+          "type": "object",
+          "properties": {
+            "outfit_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_preset"
+              }
+            },
+            "item_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_item"
+              }
+            },
+            "footwear": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "materials": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "patterns": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "colors": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+            },
+            "compatibility": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_16"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M07": {
+          "type": "object",
+          "properties": {
+            "traits": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "temperament": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "motivations": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "values": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "interests": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "habits": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "fears": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M08": {
+          "type": "object",
+          "properties": {
+            "origin_story": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "occupation": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "events": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_17"
+            },
+            "accomplishments": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "speech_notes": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M09": {
+          "type": "object",
+          "properties": {
+            "powers": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "skills": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "knowledge": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "strengths": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "weaknesses": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "limitations": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M10": {
+          "type": "object",
+          "properties": {
+            "world_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_world"
+              }
+            },
+            "location": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "culture": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "factions": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+            },
+            "timeline": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_17"
+            },
+            "alternate_lore": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M11": {
+          "type": "object",
+          "properties": {
+            "relationship_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_relationship"
+              }
+            },
+            "notes": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M12": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "palette": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+            },
+            "technique": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "lighting": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "rendering": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M13": {
+          "type": "object",
+          "properties": {
+            "reference_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_master_reference"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M14": {
+          "type": "object",
+          "properties": {
+            "recipe_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_recipe"
+              }
+            },
+            "generation_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M15": {
+          "type": "object",
+          "properties": {
+            "dna_ref": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_dna"
+            },
+            "fingerprint_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_fingerprint"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M16": {
+          "type": "object",
+          "properties": {
+            "variation_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_variation"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M17": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+            },
+            "collection_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+              }
+            },
+            "favorite": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_18"
+            },
+            "rating": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_19"
+            },
+            "categories": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M18": {
+          "type": "object",
+          "properties": {
+            "source_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+              }
+            },
+            "attribution": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+            },
+            "rights_status": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Rights"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M19": {
+          "type": "object",
+          "properties": {
+            "revision_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_revision"
+              }
+            },
+            "journal_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_journal_entry"
+              }
+            },
+            "decision_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_decision"
+              }
+            },
+            "generation_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "M20": {
+          "type": "object",
+          "properties": {
+            "extension_names": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Namespace"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:variation",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "variation"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-VAR-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "character_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "base_revision": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_revision"
+        },
+        "variation_kind": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "approval": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Approval"
+        },
+        "differences": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/AttributeMap"
+        },
+        "dna_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_dna"
+        },
+        "design_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_item"
+          }
+        },
+        "artwork_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_artwork"
+          }
+        },
+        "world_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_world"
+        }
+      },
+      "required": [
+        "character_id",
+        "base_revision",
+        "variation_kind",
+        "approval",
+        "differences"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

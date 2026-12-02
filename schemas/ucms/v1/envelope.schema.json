@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:envelope",
+  "$defs": {
+    "standard": {
+      "const": "WDX-UCMS"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "character",
+        "character_revision",
+        "character_dna",
+        "fingerprint",
+        "artwork",
+        "asset",
+        "master_reference",
+        "generation",
+        "recipe",
+        "design_item",
+        "design_preset",
+        "variation",
+        "world",
+        "relationship",
+        "journal_entry",
+        "collection",
+        "source",
+        "decision"
+      ]
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-(?:CHR|REV|DNA|FPR|ART|AST|REF|GEN|RCP|DSN|PRE|VAR|WLD|REL|JRN|COL|SRC|DEC)-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+    },
+    "privacy": {
+      "const": "private"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+      }
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Extensions"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "standard": {
+      "const": "WDX-UCMS"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "character",
+        "character_revision",
+        "character_dna",
+        "fingerprint",
+        "artwork",
+        "asset",
+        "master_reference",
+        "generation",
+        "recipe",
+        "design_item",
+        "design_preset",
+        "variation",
+        "world",
+        "relationship",
+        "journal_entry",
+        "collection",
+        "source",
+        "decision"
+      ]
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-(?:CHR|REV|DNA|FPR|ART|AST|REF|GEN|RCP|DSN|PRE|VAR|WLD|REL|JRN|COL|SRC|DEC)-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+    },
+    "privacy": {
+      "const": "private"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+      }
+    },
+    "payload": {
+      "type": "object"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:common#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "payload",
+    "extensions"
+  ],
+  "additionalProperties": false
+}

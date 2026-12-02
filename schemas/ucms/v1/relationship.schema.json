@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:relationship",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "relationship"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-REL-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "from_character_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "to_character_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "kind": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "world_scope": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "unscoped"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "world"
+                },
+                "world_ref": {
+                  "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_world"
+                }
+              },
+              "required": [
+                "kind",
+                "world_ref"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "claim": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "direction": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "start_event": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Event"
+        },
+        "end_event": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Event"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+          }
+        }
+      },
+      "required": [
+        "from_character_id",
+        "to_character_id",
+        "kind",
+        "world_scope",
+        "claim"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}
