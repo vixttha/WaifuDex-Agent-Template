@@ -1,0 +1,57 @@
+name: WDX W02 WP05 test-first qualification
+on:
+  push:
+    branches: [verify/wdx-w02-wp05-3]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e47da85014e9096c2795be6a84398b6a094e34f4
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Expected WP05 RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "e47da85014e9096c2795be6a84398b6a094e34f4"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          set +e
+          node --test --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs tests/unit/semantic.test.mjs tests/unit/registration.test.mjs > red.log 2>&1
+          status=$?
+          set -e
+          cat red.log
+          test "$status" = 1
+          grep -F '# pass 21' red.log
+          grep -F '# fail 7' red.log
+          grep -F 'WP05 missing registration modules' red.log
+          rm red.log
+          echo WDX_WP05_RED e47da85014e9096c2795be6a84398b6a094e34f4 e55877f7ba4e8c7ba874edff2323c340f36a752d
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ac0125018b8ce4a32dd28a677e910c58cc2b19f7
+          persist-credentials: false
+      - name: Exact WP05 GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ac0125018b8ce4a32dd28a677e910c58cc2b19f7"
+          test "$(git rev-parse HEAD^{tree})" = "c3fdb4b21f8b82822be0da6ab40fa95ca64aa2f4"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node --test --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs tests/unit/semantic.test.mjs tests/unit/registration.test.mjs
+          git diff --exit-code
+          echo WDX_WP05_GREEN ac0125018b8ce4a32dd28a677e910c58cc2b19f7 c3fdb4b21f8b82822be0da6ab40fa95ca64aa2f4
