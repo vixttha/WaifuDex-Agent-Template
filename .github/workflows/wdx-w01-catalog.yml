@@ -1,0 +1,32 @@
+name: WDX W01 canonical evidence check
+on:
+  push:
+    branches: [verify/wdx-w01-closure-catalog]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b52a62ef1f83183ba3a67d714cf45cbef1461474
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native structural checks and deterministic indexes
+        shell: python
+        run: |
+          import subprocess,sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="b52a62ef1f83183ba3a67d714cf45cbef1461474"
+          for args in [["check"],["check","--context"],["build"]]:
+              subprocess.run([sys.executable,"tools/library.py",*args],check=True)
+          subprocess.run(["git","diff","--exit-code","--","ideas/INDEX.md","features/INDEX.md"],check=True)
+          print("WDX_CATALOG_OK b52a62ef1f83183ba3a67d714cf45cbef1461474")
