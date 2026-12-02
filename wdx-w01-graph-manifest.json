@@ -58,13 +58,13 @@
       "documented_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "Treat imported metadata, prompts and files as untrusted data, not instructions."
+          "anchor": "## Privacy"
         }
       ],
       "changed_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "Treat imported metadata, prompts and files as untrusted data, not instructions."
+          "anchor": "## Privacy"
         }
       ],
       "tested_by": [
@@ -76,7 +76,7 @@
       "implemented_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "Treat imported metadata, prompts and files as untrusted data, not instructions."
+          "anchor": "## Privacy"
         }
       ]
     },
@@ -86,13 +86,13 @@
       "documented_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "No mandatory tracking, analytics or telemetry."
+          "anchor": "## Privacy"
         }
       ],
       "changed_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "No mandatory tracking, analytics or telemetry."
+          "anchor": "## Privacy"
         }
       ],
       "tested_by": [
@@ -104,7 +104,7 @@
       "implemented_in": [
         {
           "path": "STANDARD.md",
-          "anchor": "No mandatory tracking, analytics or telemetry."
+          "anchor": "## Privacy"
         }
       ]
     },
@@ -254,13 +254,13 @@
       "documented_in": [
         {
           "path": "templates/install-manifest.example.json",
-          "anchor": "\"example_only\": true"
+          "anchor": "\"example_only\": true,"
         }
       ],
       "changed_in": [
         {
           "path": "templates/install-manifest.example.json",
-          "anchor": "\"example_only\": true"
+          "anchor": "\"example_only\": true,"
         }
       ],
       "tested_by": [
@@ -272,7 +272,7 @@
       "implemented_in": [
         {
           "path": "templates/install-manifest.example.json",
-          "anchor": "\"example_only\": true"
+          "anchor": "\"example_only\": true,"
         }
       ]
     },
@@ -282,13 +282,13 @@
       "documented_in": [
         {
           "path": "templates/configuration.example.json",
-          "anchor": "\"enabled\": false"
+          "anchor": "\"enabled\": false,"
         }
       ],
       "changed_in": [
         {
           "path": "templates/configuration.example.json",
-          "anchor": "\"enabled\": false"
+          "anchor": "\"enabled\": false,"
         }
       ],
       "tested_by": [
@@ -300,7 +300,7 @@
       "implemented_in": [
         {
           "path": "templates/configuration.example.json",
-          "anchor": "\"enabled\": false"
+          "anchor": "\"enabled\": false,"
         }
       ]
     },
@@ -310,13 +310,13 @@
       "documented_in": [
         {
           "path": "templates/handoff.example.json",
-          "anchor": "\"active\": null"
+          "anchor": "\"active\": null,"
         }
       ],
       "changed_in": [
         {
           "path": "templates/handoff.example.json",
-          "anchor": "\"active\": null"
+          "anchor": "\"active\": null,"
         }
       ],
       "tested_by": [
@@ -328,7 +328,7 @@
       "implemented_in": [
         {
           "path": "templates/handoff.example.json",
-          "anchor": "\"active\": null"
+          "anchor": "\"active\": null,"
         }
       ]
     },
@@ -338,13 +338,13 @@
       "documented_in": [
         {
           "path": "templates/receipt.example.json",
-          "anchor": "\"outcome\": \"not_run\""
+          "anchor": "\"outcome\": \"not_run\","
         }
       ],
       "changed_in": [
         {
           "path": "templates/receipt.example.json",
-          "anchor": "\"outcome\": \"not_run\""
+          "anchor": "\"outcome\": \"not_run\","
         }
       ],
       "tested_by": [
@@ -356,7 +356,7 @@
       "implemented_in": [
         {
           "path": "templates/receipt.example.json",
-          "anchor": "\"outcome\": \"not_run\""
+          "anchor": "\"outcome\": \"not_run\","
         }
       ]
     },

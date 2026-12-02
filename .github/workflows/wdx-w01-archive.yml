@@ -1,7 +1,7 @@
 name: WDX W01 native evidence archive
 on:
   push:
-    branches: [verify/wdx-w01-closure-archive-corrected]
+    branches: [verify/wdx-w01-closure-archive-exact-anchors]
 permissions:
   contents: write
 jobs:
