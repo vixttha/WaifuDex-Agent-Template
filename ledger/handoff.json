@@ -1,16 +1,12 @@
 {
   "active": {
-    "candidate_sha": "9438904a54e69c3abf2e3b1c460a341a41a90bf4",
-    "evidence": [
-      "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46930623262/attempts/1"
-    ],
-    "fix_sha": "9438904a54e69c3abf2e3b1c460a341a41a90bf4",
-    "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
-    "integration_merge_sha": "2dada208586eb32e61489e5a2912c3a6c9ea7b20",
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
     "issue": 3,
-    "next_action": "WDX-UCR-002, ARC-001, FINAL-001 R1 and WDX-ACD-001 R1; RED 46926130552 and 46928639704 exact witnesses both OS; GREEN 46929074783 and 46930623262 97/97 each OS (388/388), 19 correction witnesses identical, ten-path subset and frozen scope; CodeRabbit reconciliation required before Internal Auditor completion; no staging. Next phase Internal Auditor",
-    "phase": "Internal Auditor",
-    "pull_request": 4,
+    "next_action": "FINAL-001 R1 approved related timestamp processing-cost concern; exact-head review 6155535722 confirms repeated per-edge timestamp parsing; WDX-ACD-001 R1 permits bounded equivalent defect correction; preserve 47 groups and all assertions, ten-path subset, 34 criteria and 46 paths, exact RED before correction; documented host own-key reflection limitation retained; no staging or integration.",
+    "phase": "Worker",
+    "pull_request": null,
     "version": "v0.0.0.2"
   },
   "history": [
@@ -104,6 +100,25 @@
         "integration_merge_sha": "2dfad2c2ae3b4bbcc4286b1e649d2da4c4bd64a5",
         "issue": 3,
         "next_action": "WDX-UCR-002 and ARC-001 R1; RED 46918505040 six exact witnesses both OS; GREEN 46922009837 and 46922396921 91/91 each OS (364/364), 13 correction witnesses identical, five-path subset and frozen scope; CodeRabbit reconciliation required before Internal Auditor completion; no staging. Next phase Internal Auditor",
+        "phase": "Internal Auditor",
+        "pull_request": 4,
+        "version": "v0.0.0.2"
+      },
+      "merged_sha": null
+    },
+    {
+      "decision": "FINAL-001 R1 approved related timestamp processing-cost concern; exact-head review 6155535722 confirms repeated per-edge timestamp parsing; WDX-ACD-001 R1 permits bounded equivalent defect correction; preserve 47 groups and all assertions, ten-path subset, 34 criteria and 46 paths, exact RED before correction; documented host own-key reflection limitation retained; no staging or integration.",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "9438904a54e69c3abf2e3b1c460a341a41a90bf4",
+        "evidence": [
+          "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46930623262/attempts/1"
+        ],
+        "fix_sha": "9438904a54e69c3abf2e3b1c460a341a41a90bf4",
+        "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+        "integration_merge_sha": "2dada208586eb32e61489e5a2912c3a6c9ea7b20",
+        "issue": 3,
+        "next_action": "WDX-UCR-002, ARC-001, FINAL-001 R1 and WDX-ACD-001 R1; RED 46926130552 and 46928639704 exact witnesses both OS; GREEN 46929074783 and 46930623262 97/97 each OS (388/388), 19 correction witnesses identical, ten-path subset and frozen scope; CodeRabbit reconciliation required before Internal Auditor completion; no staging. Next phase Internal Auditor",
         "phase": "Internal Auditor",
         "pull_request": 4,
         "version": "v0.0.0.2"
