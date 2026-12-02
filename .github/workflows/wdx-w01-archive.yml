@@ -1,0 +1,78 @@
+name: WDX W01 native evidence archive
+on:
+  push:
+    branches: [verify/wdx-w01-closure-archive]
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 54c954345de10c3f553e0b7f4fac4dfb8d3b19ea
+          path: veraphify
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: vixttha/Blender-Agent-Refinement-Toolkit
+          ref: 6af3c2025be3f51e02dca4e4502088c526aae6d1
+          path: producer
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Check Node 24 and pinned producer dependencies
+        run: |
+          node --version
+          node -e "if (process.versions.node.split('.')[0] !== '24') process.exit(1)"
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r producer/versions/v0.0.8/requirements.txt
+          python -m pip check
+      - name: Native build import verify lookup and publish
+        shell: python
+        run: |
+          import json,os,pathlib,subprocess,sys,hashlib
+          root=pathlib.Path.cwd()
+          project=root/"product"
+          archive=root/"veraphify"
+          producer=root/"producer"/"versions/v0.0.8"
+          temp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          def run(args,cwd=None,env=None):
+              return subprocess.check_output(args,cwd=cwd,env=env,text=True).strip()
+          assert run(["git","rev-parse","HEAD"],project)=="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          assert run(["git","rev-parse","HEAD"],archive)=="54c954345de10c3f553e0b7f4fac4dfb8d3b19ea"
+          assert run(["git","rev-parse","HEAD"],root/"producer")=="6af3c2025be3f51e02dca4e4502088c526aae6d1"
+          manifest=json.loads((root/"wdx-w01-graph-manifest.json").read_text())
+          manifest_path=temp/"manifest.json"
+          manifest_path.write_text(json.dumps(manifest),encoding="utf-8")
+          env=dict(os.environ,GRAPHIFY_QUERY_LOG_DISABLE="1",PYTHONHASHSEED="0")
+          subprocess.run([sys.executable,str(producer/"evidence_map.py"),str(manifest_path),str(temp/"evidence")],cwd=project,env=env,check=True)
+          cli=archive/"veraphifiy.mjs"
+          args=["--archive",str(archive/"archives"),"--project","vixttha/WaifuDex-Agent-Template","--version","v0.0.0.1","--source","0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"]
+          pin=json.loads(run(["node",str(cli),"import",*args,"--checkout",str(project),"--evidence",str(temp/"evidence")]))
+          verified=json.loads(run(["node",str(cli),"verify",*args,"--archive-sha256",pin["archive_sha256"]]))
+          assert verified["source"]=="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          for f in manifest["features"]:
+              result=json.loads(run(["node",str(cli),"lookup",*args,"--archive-sha256",pin["archive_sha256"],"--feature","feature:"+f["id"]]))
+              assert result["citations"],f["id"]
+          print("WDX_VERAPHIFY_PINS "+json.dumps(pin),flush=True)
+          files=list((archive/"archives").glob("*.json"))
+          assert len(files)==1 and hashlib.sha256(files[0].read_bytes()).hexdigest()==pin["archive_sha256"]
+          # Only the native verified archive is published; no product checkout writes.
+          run(["git","config","user.name","WaifuDex evidence"],archive)
+          run(["git","config","user.email","waifudex-evidence@users.noreply.github.com"],archive)
+          run(["git","add","--",str(files[0].relative_to(archive))],archive)
+          assert run(["git","diff","--cached","--name-only"],archive)==str(files[0].relative_to(archive))
+          run(["git","commit","-m","Archive verified W01 production evidence"],archive)
+          assert run(["git","ls-remote","origin","refs/heads/Veraphify"],archive).split()[0]=="54c954345de10c3f553e0b7f4fac4dfb8d3b19ea"
+          subprocess.run(["git","push","origin","HEAD:refs/heads/Veraphify"],cwd=archive,check=True)
+          print("WDX_ARCHIVE "+json.dumps({"file":str(files[0].relative_to(archive)),"sha256":pin["archive_sha256"],"commit":run(["git","rev-parse","HEAD"],archive)}),flush=True)

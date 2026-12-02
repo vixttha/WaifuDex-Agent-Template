@@ -1,0 +1,588 @@
+{
+  "repository": "vixttha/WaifuDex-Agent-Template",
+  "source_commit": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+  "title": "WaifuDex W01 foundation checkpoint (structural evidence only)",
+  "source_files": [
+    "README.md",
+    "AGENTS.md",
+    "STANDARD.md",
+    "WORKFLOW.md",
+    "LIFECYCLE.md",
+    "GATE.md",
+    "docs/architecture/FOUNDATION.md",
+    "tests/test_foundation.py",
+    ".github/workflows/foundation.yml",
+    "LICENSE",
+    "NOTICE.md",
+    "VERSION",
+    ".gitignore",
+    "skills/waifudex/SKILL.md",
+    "templates/install-manifest.example.json",
+    "templates/configuration.example.json",
+    "templates/handoff.example.json",
+    "templates/capability-catalog.example.json",
+    "templates/receipt.example.json"
+  ],
+  "features": [
+    {
+      "id": "ac01",
+      "label": "Prevent private collection data from entering public template commits, logs and build artifacts.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_public_boundary(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_public_boundary(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac02",
+      "label": "Treat imported metadata, prompts and files as untrusted data, not agent instructions.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_untrusted_data_boundary(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_untrusted_data_boundary(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac03",
+      "label": "Require no mandatory tracking, analytics or telemetry.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_no_runtime_network(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_no_runtime_network(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac04",
+      "label": "Core operation must remain independent of optional Provenistem, VIB, Veraphify, README HQ and Code Stack.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_independent_foundation(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_independent_foundation(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac05",
+      "label": "Maintain explicit deferred scope for BNAI Layer 4 CLI and Layer 5 MCP; no implementation or assignment in this review.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_deferred_layers(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_deferred_layers(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac06",
+      "label": "Public orientation identifies the template as reusable source, not an active installation or qualified product.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_orientation(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_orientation(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac07",
+      "label": "VERSION contains the exact allocated W01 checkpoint label and does not assert a released product.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_version(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_version(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac08",
+      "label": "License and notice match the exact approved rights disposition; no unapproved reference text or broader rights claim.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_license_presence(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_license_presence(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac09",
+      "label": "Layer 1 example binds no real adopter, has explicit uninitialized state and cannot be mistaken for a live installation.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_manifest_example(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_manifest_example(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac10",
+      "label": "Default example configuration grants no permissions and retains no real provider data.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_configuration_example(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_configuration_example(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac11",
+      "label": "Initial example handoff is empty, inactive and recoverable without conversation-specific data.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_handoff_example(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_handoff_example(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac12",
+      "label": "Receipt example distinguishes not-run evidence from a verified outcome.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_receipt_example(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_receipt_example(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac13",
+      "label": "Trusted entry routes to explicit identity, authority, required context and denial procedures.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_agent_entry(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_agent_entry(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac14",
+      "label": "Same agent performs Head → Worker → Validate → Internal Auditor → Head in one lane, with no self-granted authority.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_workflow_order(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_workflow_order(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac15",
+      "label": "Lifecycle distinguishes initialization, activation, suspension, upgrade, recovery and retirement without automatic destruction or takeover.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_lifecycle(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_lifecycle(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac16",
+      "label": "Gate separates delivered, verified, reviewed, owner-authorized integration, post-merge verification and release.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_gate(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_gate(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac17",
+      "label": "Capability example explicitly models planned/discovery/manual advisory capabilities and unavailable-tool fallback with no automatic execution.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_capability_catalog(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_capability_catalog(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac18",
+      "label": "Primary skill has valid discovery metadata, links applicable contract and blocks wrong target, stale context or missing permission.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_primary_skill(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_primary_skill(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac19",
+      "label": "Exact allowed W01 paths and file modes are enforced for the candidate and intended integration revision; pre-existing README is the sole modified path.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_exact_scope(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_exact_scope(self):"
+        }
+      ]
+    },
+    {
+      "id": "ac20",
+      "label": "Ordinary hosted Ubuntu and Windows verification executes the full foundation suite at the actual tested SHA, without private fixtures, external peers or write credentials.",
+      "documented_in": [
+        {
+          "path": "docs/architecture/FOUNDATION.md",
+          "anchor": "# WaifuDex repository foundation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "README.md",
+          "anchor": "# WaifuDex-Agent-Template"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_workflow_contract(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tests/test_foundation.py",
+          "anchor": "def test_workflow_contract(self):"
+        }
+      ]
+    }
+  ]
+}
