@@ -68,7 +68,8 @@ export function digestRecord(value:RecordEnvelope,sha256:HashAdapter):Promise<Re
 export async function candidateDigest(value:RecordEnvelope,sha256:HashAdapter):Promise<Result<string>>{
   const serialized=canonicalBytes(value as unknown as Json);
   if(serialized.status!=="PASS")return serialized;
-  const copy=JSON.parse(new TextDecoder().decode(serialized.value)) as {payload:Record<string,Json>};
-  if(Object.hasOwn(copy.payload,"decision_ref"))delete copy.payload.decision_ref;
+  const copy:unknown=JSON.parse(new TextDecoder().decode(serialized.value));
+  if(typeof copy!=="object"||copy===null||Array.isArray(copy)||!("payload" in copy)||typeof copy.payload!=="object"||copy.payload===null||Array.isArray(copy.payload))return reject("canonical_payload","canonical");
+  if(Object.hasOwn(copy.payload,"decision_ref"))delete (copy.payload as Record<string,Json>).decision_ref;
   return digest(copy as unknown as Json,sha256);
 }

@@ -9,7 +9,7 @@
   "packageManager": "npm@11.21.3",
   "scripts": {
     "build": "node build/compile-validators.mjs && tsc -p tsconfig.json",
-    "test": "node --test tests/unit/schema.test.mjs tests/unit/parse.test.mjs tests/unit/semantic.test.mjs tests/unit/registration.test.mjs"
+    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/unit/schema.test.mjs tests/unit/parse.test.mjs tests/unit/semantic.test.mjs tests/unit/registration.test.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0"

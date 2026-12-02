@@ -102,12 +102,21 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
      // fictional relationship endpoints are not dependency edges.
      deps.add(targetKey);
      const t=target.entry.record;
+     if(rec.record_type==="asset"&&t.record_type==="asset"&&link.field==="parent_asset_ref"&&rec.id===t.id)add("asset_parent_identity",path+link.path);
      if(t.record_type==="character_revision"&&["parent_refs","restored_from","basis_revision","base_revision","active_draft_refs"].includes(link.field)){
        const owner=rec.record_type==="character"?rec.id:"character_id" in rec.payload?rec.payload.character_id:undefined;
        if(owner!==undefined&&owner!==t.payload.character_id)add("scope_revision_character",path+link.path);
        if(rec.record_type==="character_revision"&&["parent_refs","restored_from"].includes(link.field)&&(rec.id===t.id&&t.revision>=rec.revision||compareTime(t.created_at,rec.created_at)===1))add("revision_parent_order",path+link.path);
      }
      if(t.record_type==="character_dna"&&"character_id" in rec.payload&&rec.payload.character_id!==t.payload.character_id)add("scope_dna_character",path+link.path);
+     if(rec.record_type==="character_revision"&&t.record_type==="character_dna"&&link.field==="dna_ref"&&t.payload.basis_revision){
+       const basisRef=t.payload.basis_revision,basis=byKey.get(keyOf(basisRef.id,basisRef.revision))?.entry;
+       // Other link diagnostics handle missing, wrong-type and wrong-digest bases.
+       if(basis?.record.record_type==="character_revision"&&basis.sha256===basisRef.sha256){
+         const prior=basis.record;
+         if(compareTime(prior.created_at,rec.created_at)===1||(prior.id===rec.id&&prior.revision>=rec.revision))add("dna_basis_order",path+link.path);
+       }
+     }
    }
    for(const link of links.identities){
      const type=byId.get(link.id);

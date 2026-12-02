@@ -60,8 +60,8 @@ export function dependencyCycle(edges:ReadonlyMap<string,ReadonlySet<string>>):b
 const leapDays=new Set(["1972-06-30","1972-12-31","1973-12-31","1974-12-31","1975-12-31","1976-12-31","1977-12-31","1978-12-31","1979-12-31","1981-06-30","1982-06-30","1983-06-30","1985-06-30","1987-12-31","1989-12-31","1990-12-31","1992-06-30","1993-06-30","1994-06-30","1995-12-31","1997-06-30","1998-12-31","2005-12-31","2008-12-31","2012-06-30","2015-06-30","2016-12-31"]);
 type Time={second:number;leap:number;fraction:string};
 export function timestamp(value:string):Time|undefined{
-  const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$/.exec(value);if(!m)return;
-  const y=Number(m[1]),mon=Number(m[2]),d=Number(m[3]),h=Number(m[4]),min=Number(m[5]),s=Number(m[6]),zone=m[8]??"";
+  const m=/^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})$/.exec(value);if(!m)return;
+  const y=Number(m[1]),mon=Number(m[2]),d=Number(m[3]),h=Number(m[4]),min=Number(m[5]),s=Number(m[6]),zone=(m[8]??"").toUpperCase();
   if(mon<1||mon>12||d<1||h>23||min>59||s>60)return;
   const dt=new Date(0);dt.setUTCFullYear(y,mon-1,d);dt.setUTCHours(h,min,Math.min(s,59),0);
   if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mon-1||dt.getUTCDate()!==d)return;
@@ -80,6 +80,7 @@ export function compareTime(a:string,b:string):number|undefined{
 }
 export function canonicalLanguage(value:string):string|undefined{
   if(value.toLowerCase()==="und")return "und";
+  if(/^[xX](?:-[A-Za-z0-9]{1,8})+$/.test(value))return value.toLowerCase();
   try{return Intl.getCanonicalLocales(value)[0]}catch{return undefined}
 }
 const builtInUnits=new Set(["cm","mm","m","kg","in","ft","lb","years","months","days"]);

@@ -2,7 +2,7 @@
 // adapters. A PASS result is not an approval, durable allocation or write receipt.
 import type {Character,CharacterRevision,DomainMap,Extensions,HashAdapter,Issue,Json,RecordEnvelope,Ref_source,Ref_character_revision,Result} from "./types.js";
 import {canonicalBytes,digestRecord} from "./canonical.js";
-import {parseRecord} from "./parse.js";
+import {parseRecord,validText} from "./parse.js";
 import {validateInventory,validateShape,isValidatedInventory,type PinnedRecord,type ValidatedInventory} from "./validate.js";
 import {object,issue,ordered,timestamp,canonicalLanguage,UUID_PATTERN,DIGEST_PATTERN} from "./references.js";
 import {completeness,suggestMissing,REGISTRATION_PROFILE,type Completeness,type MissingField} from "./completeness.js";
@@ -78,7 +78,7 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  if(!context.history||context.history.complete!==true||!Array.isArray(context.history.identities))return no("scope_identity_history","/","BLOCKED");
  const used=new Set<string>(),displayOwners=new Map<string,string>(),historyPairs=new Set<string>(),max=new Map<string,bigint>();
  for(const row of context.history.identities){
-   if(!row||typeof row.id!=="string"||!UUID_PATTERN.test(row.id)||typeof row.display_id!=="string"||!displayPattern.test(row.display_id)||row.display_id.length>64)return no("scope_identity_history","/","BLOCKED");
+   if(!row||typeof row.id!=="string"||!UUID_PATTERN.test(row.id)||typeof row.display_id!=="string"||!validText(row.display_id)||!displayPattern.test(row.display_id))return no("scope_identity_history","/","BLOCKED");
    const owner=displayOwners.get(row.display_id);if(owner&&owner!==row.id)return no("conflict_historical_display","/","BLOCKED");
    used.add(row.id);displayOwners.set(row.display_id,row.id);historyPairs.add(row.id+"|"+row.display_id);
    const split=row.display_id.split("-"),prefix=split[1]!,n=BigInt(split[2]!);if(n>(max.get(prefix)??0n))max.set(prefix,n);
@@ -118,6 +118,9 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
    if(validateShape(draftProbe).status!=="PASS")return no("shape_snapshot","/draft_snapshot");
  }
  if(underageConflict(value))return no("eligibility_age_conflict","/adult_age");
+ const next=(prefix:string)=>"WDX-"+prefix+"-"+((max.get(prefix)??0n)+1n).toString().padStart(6,"0");
+ const characterDisplay=next("CHR"),revisionDisplay=value.draft_snapshot!==undefined?next("REV"):undefined;
+ if(!validText(characterDisplay)||(revisionDisplay!==undefined&&!validText(revisionDisplay)))return no("scope_identity_history","/","BLOCKED");
  let now:string|undefined,id:string,revId:string|undefined;
  try{
    now=normalizedTimestamp(context.now());
@@ -129,9 +132,8 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
      if(typeof revId!=="string"||!UUID_PATTERN.test(revId)||revId===id||used.has(revId))return no("identity_uuid_collision","/draft_revision/id");
    }
  }catch{return no("unavailable_allocator","/","BLOCKED")}
- const next=(prefix:string)=>"WDX-"+prefix+"-"+((max.get(prefix)??0n)+1n).toString().padStart(6,"0");
  const envelope={...common,created_at:now,updated_at:now};
- let chr:Character={...envelope,record_type:"character",id,display_id:next("CHR"),payload};
+ let chr:Character={...envelope,record_type:"character",id,display_id:characterDisplay,payload};
  const pins:PinnedRecord[]=[];
  async function pin(rec:RecordEnvelope):Promise<Result<PinnedRecord>>{
    const bytes=canonicalBytes(rec as unknown as Json);
@@ -141,8 +143,8 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
    return {status:"PASS",phase:"registration",issues:[],value:{id:rec.id,revision:rec.revision,type:rec.record_type,sha256:hash.value,bytes:bytes.value}};
  }
  let draft:CharacterRevision|undefined;
- if(revId!==undefined&&value.draft_snapshot!==undefined){
-   draft={...envelope,extensions:{},record_type:"character_revision",id:revId,display_id:next("REV"),payload:{character_id:id,parent_refs:[],approval:"draft",snapshot:value.draft_snapshot,source_refs:provenance}};
+ if(revId!==undefined&&revisionDisplay!==undefined&&value.draft_snapshot!==undefined){
+   draft={...envelope,extensions:{},record_type:"character_revision",id:revId,display_id:revisionDisplay,payload:{character_id:id,parent_refs:[],approval:"draft",snapshot:value.draft_snapshot,source_refs:provenance}};
    const p=await pin(draft);if(p.status!=="PASS")return p;
    pins.push(p.value);
    const draftRef:Ref_character_revision={id:revId,revision:1,type:"character_revision",sha256:p.value.sha256};
