@@ -196,3 +196,28 @@ test("ARC-T02 stable validation context registry adapter and buffer ownership",a
  const cases={context:crResult(r),captured:r.status==="PASS"&&r.value.expected_context_digest===a&&r.value.observed_context_digest===a,calls,replaced,units:crResult(unitResult),collection:crResult(collectionResult),collectionCaptured:collectionResult.status==="PASS"&&collectionResult.value.collection_id===z.col.id,shared:crResult(sharedResult),detached:detachedResult};
  arcWitness("ARC-T02",cases,{context:"PASS:semantic:",captured:true,calls:3,replaced:0,units:"PASS:semantic:",collection:"PASS:semantic:",collectionCaptured:true,shared:"FAIL:semantic:shape_inventory_entry",detached:"FAIL:semantic:shape_inventory_entry"});
 });
+
+test("CR-002-011 intrinsic byte admission before snapshot allocation",async()=>{
+ const c=await core(),x=await inventory(c);
+ const run=async bytes=>{
+   let hashes=0;
+   try{
+     const result=await c.validateInventory([{...x.pins[0],bytes},...x.pins.slice(1)],{...x.context,sha256:async data=>{hashes++;return hash(data)}});
+     return {result:crResult(result),hashes};
+   }catch(e){if(!(e instanceof TypeError))throw e;return {result:"TypeError",hashes}}
+ };
+ const limit=256*1024,large=new Uint8Array(limit+1);
+ Object.defineProperty(large,"byteLength",{value:1});
+ const shared=new Uint8Array(new SharedArrayBuffer(x.pins[0].bytes.length));shared.set(x.pins[0].bytes);
+ Object.defineProperty(shared,"buffer",{value:new ArrayBuffer(shared.length)});
+ const shadow=new Uint8Array(x.pins[0].bytes);
+ Object.defineProperty(shadow,"byteLength",{value:1});
+ const offset=new Uint8Array(x.pins[0].bytes.length+12);offset.set(x.pins[0].bytes,6);
+ const sub=offset.subarray(6,6+x.pins[0].bytes.length);
+ const accessor=new Uint8Array(x.pins[0].bytes);let reads=0;
+ Object.defineProperty(accessor,"byteLength",{get(){reads++;throw new TypeError("synthetic shadow")}});
+ const aggregate=new Uint8Array(limit);Object.defineProperty(aggregate,"byteLength",{value:1});
+ const aggregateResult=await c.validateInventory(Array(513).fill({...x.pins[0],bytes:aggregate}),x.context);
+ const cases={oversized:await run(large),shared:await run(shared),shadow:await run(shadow),subview:await run(sub),accessor:await run(accessor),reads,aggregate:crResult(aggregateResult)};
+ crWitness("CR-002-011",cases,{oversized:{result:"FAIL:semantic:resource_record_bytes",hashes:0},shared:{result:"FAIL:semantic:shape_inventory_entry",hashes:0},shadow:{result:"PASS:semantic:",hashes:3},subview:{result:"PASS:semantic:",hashes:3},accessor:{result:"PASS:semantic:",hashes:3},reads:0,aggregate:"FAIL:semantic:resource_aggregate_bytes"});
+});
