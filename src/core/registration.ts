@@ -1,0 +1,173 @@
+// Pure draft registration. The caller provides an authorized context and trusted
+// adapters. A PASS result is not an approval, durable allocation or write receipt.
+import type {Character,CharacterRevision,DomainMap,Extensions,HashAdapter,Issue,Json,RecordEnvelope,Ref_source,Ref_character_revision,Result} from "./types.js";
+import {canonicalBytes,digestRecord} from "./canonical.js";
+import {parseRecord} from "./parse.js";
+import {validateInventory,validateShape,isValidatedInventory,type PinnedRecord,type ValidatedInventory} from "./validate.js";
+import {object,issue,ordered,timestamp,canonicalLanguage,UUID_PATTERN,DIGEST_PATTERN} from "./references.js";
+import {completeness,suggestMissing,REGISTRATION_PROFILE,type Completeness,type MissingField} from "./completeness.js";
+type Payload=Character["payload"];
+export interface RegistrationInput {
+ readonly display_name:Payload["display_name"];readonly origin:Payload["origin"];readonly adult_age:Payload["adult_age"];
+ readonly initial_provenance:Ref_source;readonly aliases?:Payload["aliases"];readonly symbols?:Payload["symbols"];
+ readonly origin_relations?:Payload["origin_relations"];readonly tags?:Payload["tags"];readonly favorite?:boolean;readonly rating?:number;
+ readonly draft_snapshot?:DomainMap;readonly source_refs?:readonly Ref_source[];readonly extensions?:Extensions;
+ readonly age_evidence?:"unknown"|"adult"|"underage"|"conflicting";
+}
+export interface HistoricalIdentity {readonly id:string;readonly display_id:string}
+export interface RegistrationContext {
+ readonly operation:"prepare_registration";readonly collection_id:string;
+ readonly history:{readonly complete:true;readonly identities:readonly HistoricalIdentity[]};
+ readonly allocate_uuid:()=>string;readonly now:()=>string;readonly sha256:HashAdapter;
+ readonly registered_units?:readonly string[];
+ readonly expected_context_digest?:string;readonly observed_context_digest?:string;
+}
+export interface RegistrationCandidate {
+ readonly character:Character;readonly draft_revision?:CharacterRevision;
+ readonly records:readonly PinnedRecord[];
+ readonly membership_proposal:{readonly collection_id:string;readonly add_character_id:string};
+ readonly completeness:Completeness;readonly missing:readonly MissingField[];
+ readonly source_intake:"caller_supplied_only";readonly next_action:"owner_review";
+ readonly expected_context_digest?:string;readonly observed_context_digest?:string;
+}
+const inputKeys=new Set(["display_name","origin","adult_age","initial_provenance","aliases","symbols","origin_relations","tags","favorite","rating","draft_snapshot","source_refs","extensions","age_evidence"]);
+const prefixes="CHR|REV|DNA|FPR|ART|AST|REF|GEN|RCP|DSN|PRE|VAR|WLD|REL|JRN|COL|SRC|DEC";
+const displayPattern=new RegExp("^WDX-("+prefixes+")-(?!0+$)[0-9]{6,}$");
+function no(code:string,path="/",status:"FAIL"|"BLOCKED"="FAIL"):Result<never>{return {status,phase:"registration",issues:[issue(code,path,"Resolve the draft registration condition; do not commit or promote the record.")]}}
+const normalize=(value:string)=>value.normalize("NFKC").toLowerCase();
+function normalizedTimestamp(raw:string):string|undefined{
+ const t=timestamp(raw);if(!t)return;
+ const d=new Date(t.second*1000);if(!Number.isFinite(d.getTime()))return;
+ const base=d.toISOString().slice(0,19);
+ if(!/^\d{4}-/.test(base))return;
+ return (t.leap?base.slice(0,17)+"60":base)+(t.fraction?"."+t.fraction:"")+"Z";
+}
+function refKey(r:Ref_source){return r.id+":"+r.revision+":"+r.sha256}
+function normalizeLocalizedTree(node:unknown):void{
+ if(Array.isArray(node)){for(const v of node)normalizeLocalizedTree(v);return}
+ if(!object(node))return;
+ if(typeof node.language==="string"&&typeof node.value==="string"&&Object.keys(node).length===2){
+   const language=canonicalLanguage(node.language);if(language)node.language=language;
+ }
+ for(const v of Object.values(node))normalizeLocalizedTree(v);
+}
+function sourceKeys(r:Character):Set<string>{
+ const p=r.payload.origin,keys=new Set<string>();
+ if(p.kind==="original")return keys;
+ const labels=(claim:typeof p.source_identity)=>claim?.status==="confirmed"||claim?.status==="proposed"?claim.value.map(v=>normalize(v.value)):[];
+ const worlds=labels(p.universe),identities=labels(p.source_identity);
+ for(const id of identities){keys.add("identity:"+id);for(const w of worlds)keys.add("world:"+w+":"+id)}
+ return keys;
+}
+function underageConflict(input:RegistrationInput):boolean{
+ if(input.age_evidence==="underage"||input.age_evidence==="conflicting")return true;
+ const a=input.adult_age;
+ if((a.status==="confirmed"||a.status==="proposed")&&a.value.chronological){
+   const species=input.draft_snapshot?.M01?.species;
+   // Chronological years are not a universal maturity rule for fictional species.
+   // A specifically declared human age below the adult threshold is contradictory.
+   const human=species?.status==="confirmed"&&species.value.some(v=>normalize(v.value)==="human");
+   const age=a.value.chronological,n=Number(age.value);
+   if(human&&(age.unit==="years"&&n<18||age.unit==="months"&&n<216||age.unit==="days"&&n<6570))return true;
+ }
+ return false;
+}
+export async function prepareRegistration(input:RegistrationInput,inventory:ValidatedInventory,context:RegistrationContext):Promise<Result<RegistrationCandidate>>{
+ if(!isValidatedInventory(inventory)||!context||context.operation!=="prepare_registration"||context.collection_id!==inventory.collection_id||!UUID_PATTERN.test(context.collection_id)||typeof context.allocate_uuid!=="function"||typeof context.now!=="function"||typeof context.sha256!=="function")return no("scope_registration","/","BLOCKED");
+ if(context.expected_context_digest!==inventory.expected_context_digest||context.observed_context_digest!==inventory.observed_context_digest||(context.expected_context_digest!==undefined&&(!DIGEST_PATTERN.test(context.expected_context_digest)||context.expected_context_digest!==context.observed_context_digest)))return no("scope_context_digest","/","BLOCKED");
+ if(!context.history||context.history.complete!==true||!Array.isArray(context.history.identities))return no("scope_identity_history","/","BLOCKED");
+ const used=new Set<string>(),displayOwners=new Map<string,string>(),historyPairs=new Set<string>(),max=new Map<string,bigint>();
+ for(const row of context.history.identities){
+   if(!row||typeof row.id!=="string"||!UUID_PATTERN.test(row.id)||typeof row.display_id!=="string"||!displayPattern.test(row.display_id)||row.display_id.length>64)return no("scope_identity_history","/","BLOCKED");
+   const owner=displayOwners.get(row.display_id);if(owner&&owner!==row.id)return no("conflict_historical_display","/","BLOCKED");
+   used.add(row.id);displayOwners.set(row.display_id,row.id);historyPairs.add(row.id+"|"+row.display_id);
+   const split=row.display_id.split("-"),prefix=split[1]!,n=BigInt(split[2]!);if(n>(max.get(prefix)??0n))max.set(prefix,n);
+ }
+ for(const {record} of inventory.entries)if(!historyPairs.has(record.id+"|"+record.display_id))return no("scope_identity_history_incomplete","/","BLOCKED");
+ // Clone data through the strict parser, never call methods from an input object.
+ const canonical=canonicalBytes(input as unknown as Json);
+ if(canonical.status!=="PASS")return no("shape_registration");
+ const parsed=parseRecord(canonical.value);
+ if(parsed.status!=="PASS"||!object(parsed.value)||Object.keys(parsed.value).some(k=>!inputKeys.has(k)))return no("shape_registration");
+ const raw=parsed.value;
+ if(raw.age_evidence!==undefined&&!["unknown","adult","underage","conflicting"].includes(String(raw.age_evidence)))return no("shape_age_evidence","/age_evidence");
+ if(raw.age_evidence==="underage"||raw.age_evidence==="conflicting")return no("eligibility_age_conflict","/adult_age");
+ if(!object(raw.origin)||!Array.isArray(raw.origin.source_refs)||!object(raw.initial_provenance)||raw.source_refs!==undefined&&!Array.isArray(raw.source_refs))return no("shape_registration");
+ // Normalization applies only to newly supplied localized claims, not stored records,
+ // original strings, opaque extensions or external IDs.
+ normalizeLocalizedTree(raw.origin);
+ if(raw.draft_snapshot!==undefined)normalizeLocalizedTree(raw.draft_snapshot);
+ const value=raw as unknown as RegistrationInput;
+ const sourceRefs=[value.initial_provenance,...value.origin.source_refs,...(value.source_refs??[])];
+ if(sourceRefs.some(x=>!object(x)||typeof x.id!=="string"||typeof x.revision!=="number"||x.type!=="source"||typeof x.sha256!=="string"))return no("shape_source_ref","/initial_provenance");
+ const provenance=[...new Map(sourceRefs.map(x=>[refKey(x),x])).values()];
+ const collection=inventory.entries.filter(x=>x.record.record_type==="collection"&&x.record.id===context.collection_id);
+ if(!collection.length)return no("scope_collection_missing","/collection_id","BLOCKED");
+ const col=collection.reduce((a,b)=>a.record.revision>b.record.revision?a:b).record;
+ // Initial shape probe uses existing context identity/time only; it has no
+ // allocation, approval, registration side effect or durable meaning.
+ const payload:Payload={display_name:value.display_name,origin:value.origin,adult_age:value.adult_age,maturity:"concept",activity:"active",approval:"draft",initial_provenance:value.initial_provenance,collection_id:context.collection_id,
+  ...(value.aliases!==undefined?{aliases:value.aliases}:{}),...(value.symbols!==undefined?{symbols:value.symbols}:{}),...(value.origin_relations!==undefined?{origin_relations:value.origin_relations}:{}),...(value.tags!==undefined?{tags:value.tags}:{}),...(value.favorite!==undefined?{favorite:value.favorite}:{}),...(value.rating!==undefined?{rating:value.rating}:{})};
+ const common={standard:"WDX-UCMS",schema_version:"1.0.0",revision:1,privacy:"private",created_at:col.created_at,updated_at:col.created_at,provenance,extensions:value.extensions??{}} as const;
+ const probe:Character={...common,record_type:"character",id:col.id,display_id:"WDX-CHR-000001",payload};
+ const shape=validateShape(probe);
+ if(shape.status!=="PASS")return shape;
+ if(provenance.some(r=>!inventory.entries.some(x=>x.record.record_type==="source"&&x.record.id===r.id&&x.record.revision===r.revision&&x.sha256===r.sha256)))return no("missing_ref","/initial_provenance");
+ if(value.draft_snapshot!==undefined){
+   const draftProbe:CharacterRevision={...common,extensions:{},record_type:"character_revision",id:col.id,display_id:"WDX-REV-000001",payload:{character_id:col.id,parent_refs:[],approval:"draft",snapshot:value.draft_snapshot,source_refs:provenance}};
+   if(validateShape(draftProbe).status!=="PASS")return no("shape_snapshot","/draft_snapshot");
+ }
+ if(underageConflict(value))return no("eligibility_age_conflict","/adult_age");
+ let now:string|undefined,id:string,revId:string|undefined;
+ try{
+   now=normalizedTimestamp(context.now());
+   if(!now)return no("unavailable_time","/","BLOCKED");
+   id=context.allocate_uuid();
+   if(typeof id!=="string"||!UUID_PATTERN.test(id)||used.has(id))return no("identity_uuid_collision","/id");
+   if(value.draft_snapshot!==undefined){
+     revId=context.allocate_uuid();
+     if(typeof revId!=="string"||!UUID_PATTERN.test(revId)||revId===id||used.has(revId))return no("identity_uuid_collision","/draft_revision/id");
+   }
+ }catch{return no("unavailable_allocator","/","BLOCKED")}
+ const next=(prefix:string)=>"WDX-"+prefix+"-"+((max.get(prefix)??0n)+1n).toString().padStart(6,"0");
+ const envelope={...common,created_at:now,updated_at:now};
+ let chr:Character={...envelope,record_type:"character",id,display_id:next("CHR"),payload};
+ const pins:PinnedRecord[]=[];
+ async function pin(rec:RecordEnvelope):Promise<Result<PinnedRecord>>{
+   const bytes=canonicalBytes(rec as unknown as Json);
+   if(bytes.status!=="PASS")return bytes;
+   const hash=await digestRecord(rec,context.sha256);
+   if(hash.status!=="PASS")return hash;
+   return {status:"PASS",phase:"registration",issues:[],value:{id:rec.id,revision:rec.revision,type:rec.record_type,sha256:hash.value,bytes:bytes.value}};
+ }
+ let draft:CharacterRevision|undefined;
+ if(revId!==undefined&&value.draft_snapshot!==undefined){
+   draft={...envelope,extensions:{},record_type:"character_revision",id:revId,display_id:next("REV"),payload:{character_id:id,parent_refs:[],approval:"draft",snapshot:value.draft_snapshot,source_refs:provenance}};
+   const p=await pin(draft);if(p.status!=="PASS")return p;
+   pins.push(p.value);
+   const draftRef:Ref_character_revision={id:revId,revision:1,type:"character_revision",sha256:p.value.sha256};
+   chr={...chr,payload:{...chr.payload,active_draft_refs:[draftRef]}};
+ }
+ const p=await pin(chr);if(p.status!=="PASS")return p;
+ pins.unshift(p.value);
+ const inherited:PinnedRecord[]=[];
+ for(const entry of inventory.entries){
+   const bytes=canonicalBytes(entry.record as unknown as Json);if(bytes.status!=="PASS")return bytes;
+   inherited.push({id:entry.record.id,revision:entry.record.revision,type:entry.record.record_type,sha256:entry.sha256,bytes:bytes.value});
+ }
+ const checked=await validateInventory([...inherited,...pins],{collection_id:context.collection_id,sha256:context.sha256,
+  ...(context.registered_units!==undefined?{registered_units:context.registered_units}:{}),
+  ...(context.expected_context_digest!==undefined?{expected_context_digest:context.expected_context_digest}:{}),
+  ...(context.observed_context_digest!==undefined?{observed_context_digest:context.observed_context_digest}:{})});
+ if(checked.status!=="PASS")return checked;
+ const comp=completeness(chr,draft?.payload.snapshot,REGISTRATION_PROFILE);if(comp.status!=="PASS")return comp;
+ const missing=suggestMissing(chr,draft?.payload.snapshot,REGISTRATION_PROFILE);if(missing.status!=="PASS")return missing;
+ const labels=new Set([chr.payload.display_name,...(chr.payload.aliases??[])].map(normalize)),sources=sourceKeys(chr);
+ const warnings:Issue[]=[];
+ for(const {record} of inventory.entries){
+   if(record.record_type!=="character")continue;
+   if([record.payload.display_name,...(record.payload.aliases??[])].some(x=>labels.has(normalize(x))))warnings.push({code:"possible_duplicate_name",path:"/display_name",severity:"warning",required_action:"Review the potential duplicate before accepting the draft."});
+   if([...sourceKeys(record)].some(x=>sources.has(x)))warnings.push({code:"possible_duplicate_source",path:"/origin",severity:"warning",required_action:"Review the source identity; do not merge automatically."});
+ }
+ return {status:"PASS",phase:"registration",issues:ordered(warnings),value:{character:chr,...(draft?{draft_revision:draft}:{}),records:pins,membership_proposal:{collection_id:context.collection_id,add_character_id:id},completeness:comp.value,missing:missing.value,source_intake:"caller_supplied_only",next_action:"owner_review",...(context.expected_context_digest!==undefined?{expected_context_digest:context.expected_context_digest}:{}),...(context.observed_context_digest!==undefined?{observed_context_digest:context.observed_context_digest}:{})}};
+}
