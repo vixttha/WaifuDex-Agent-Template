@@ -243,3 +243,36 @@ test("ARC-T06 deterministic bounded duplicate work and exact source pins",async(
  const cases={originalSkip:small.ids===0&&small.worlds===0&&small.pairs===0&&large.ids===0&&large.worlds===0&&large.pairs===0,originalPass:small.result==="PASS"&&large.result==="PASS"&&small.source===0&&large.source===0,matched:matched.result==="PASS"&&matched.source===1,linear:matched.ids<=17&&matched.worlds===0&&matched.pairs===0,exact:valid.status==="PASS",wrongDigest:await invalid({sha256:"b".repeat(64)}),wrongRevision:await invalid({revision:2}),wrongType:await invalid({type:"asset"})};
  arcWitness("ARC-T06",cases,{originalSkip:true,originalPass:true,matched:true,linear:true,exact:true,wrongDigest:"FAIL:registration:missing_ref",wrongRevision:"FAIL:registration:missing_ref",wrongType:"FAIL:registration:shape_source_ref"});
 });
+
+function finalWitness(id,cases,expected){
+ console.log("WDX_FINAL_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+test("FINAL-T03 strict registration types and adapter failure boundaries",async()=>{
+ const c=await core();
+ const run=async(patch,ctx={})=>{
+   const x=await setup(c);let result;
+   try{result=crResult(await c.prepareRegistration({...x.input,...patch},x.inv,{...x.context,...ctx}))}
+   catch(e){if(!(e instanceof TypeError))throw e;result="TypeError"}
+   return {result,allocations:x.calls()};
+ };
+ const cases={ageArray:await run({age_evidence:["underage"]}),ageObject:await run({age_evidence:{value:"unknown"}}),extensionsNull:await run({extensions:null}),clockArray:await run({},{now:()=>["2026-01-02T00:00:00Z"]}),clockThrow:await run({},{now:()=>{throw Error("synthetic clock failure")}}),allocatorThrow:await run({},{allocate_uuid:()=>{throw Error("synthetic allocation failure")}}),valid:await run({age_evidence:"unknown"})};
+ finalWitness("FINAL-T03",cases,{ageArray:{result:"FAIL:registration:shape_age_evidence",allocations:0},ageObject:{result:"FAIL:registration:shape_age_evidence",allocations:0},extensionsNull:{result:"FAIL:shape:shape_invalid",allocations:0},clockArray:{result:"BLOCKED:registration:unavailable_time",allocations:0},clockThrow:{result:"BLOCKED:registration:unavailable_time",allocations:0},allocatorThrow:{result:"BLOCKED:registration:unavailable_allocator",allocations:0},valid:{result:"PASS:registration:",allocations:1}});
+});
+test("FINAL-T04 reject malformed source duplicates and preserve opaque predicates",async()=>{
+ const c=await core(),x=await setup(c),r=ref(x.pins[0]);
+ const invalid=await c.prepareRegistration({...x.input,source_refs:[{...r,unexpected:"Synthetic"},r]},x.inv,x.context);
+ const y=await setup(c),p={key:"M01.species",operator:"eq",value:{language:"en-us",value:"Opaque synthetic"}};
+ const input={...y.input,draft_snapshot:{M01:{species:confirmed([{language:"en-us",value:"Synthetic species"}])},M06:{compatibility:confirmed([p])}}};
+ const before=JSON.stringify(input),ok=await c.prepareRegistration(input,y.inv,y.context),draft=ok.status==="PASS"?ok.value.draft_revision.payload.snapshot:undefined;
+ const z=await setup(c),dup=await c.prepareRegistration({...z.input,source_refs:[ref(z.pins[0]),ref(z.pins[0])]},z.inv,z.context);
+ const cases={malformed:crResult(invalid),malformedAllocations:x.calls(),predicate:crResult(ok),opaque:draft?.M06.compatibility.value[0].value.language??null,localized:draft?.M01.species.value[0].language??null,unchanged:JSON.stringify(input)===before,duplicate:crResult(dup),provenance:dup.status==="PASS"?dup.value.character.provenance.length:null};
+ finalWitness("FINAL-T04",cases,{malformed:"FAIL:registration:shape_source_ref",malformedAllocations:0,predicate:"PASS:registration:",opaque:"en-us",localized:"en-US",unchanged:true,duplicate:"PASS:registration:",provenance:1});
+});
+test("FINAL-T05 completeness returns deterministic semantic diagnostics",async()=>{
+ const c=await core(),x=await setup(c),registered=pass(await c.prepareRegistration(x.input,x.inv,x.context));
+ const chr=structuredClone(registered.character);chr.updated_at="2025-01-01T00:00:00Z";chr.payload.adult_age=confirmed({classification:"adult",chronological:{value:"-1",unit:"years"}});
+ const a=c.completeness(chr,undefined,c.REGISTRATION_PROFILE),b=c.suggestMissing(chr,undefined,c.REGISTRATION_PROFILE);
+ const cases={complete:crResult(a),missing:crResult(b),paths:a.issues.map(i=>i.path),same:JSON.stringify(a.issues)===JSON.stringify(b.issues),valid:c.completeness(registered.character,undefined,c.REGISTRATION_PROFILE).status};
+ finalWitness("FINAL-T05",cases,{complete:"FAIL:completeness:age_invalid,timestamp_order",missing:"FAIL:completeness:age_invalid,timestamp_order",paths:["/payload/adult_age/value","/updated_at"],same:true,valid:"PASS"});
+});

@@ -106,3 +106,19 @@ test("CR-002-007 candidate digest fails closed for malformed payloads",async()=>
  const invalid="FAIL:canonical:canonical_payload:0";
  crWitness("CR-002-007",cases,{valid:"PASS:digest:",exact:true,unchanged:true,missing:invalid,nullPayload:invalid,arrayRoot:invalid,nullRoot:invalid,arrayPayload:invalid,numberPayload:invalid});
 });
+
+test("FINAL-T02 intrinsic parser admission and canonical property preflight",async()=>{
+ const {parseRecord,canonicalBytes,MAX_RECORD_BYTES}=await core();
+ const observe=bytes=>{try{return crResult(parseRecord(bytes))}catch(e){if(!(e instanceof TypeError))throw e;return "TypeError"}};
+ const large=enc.encode(" ".repeat(MAX_RECORD_BYTES-1)+"{}");Object.defineProperty(large,"byteLength",{value:2});
+ const shared=new Uint8Array(new SharedArrayBuffer(2));shared.set(enc.encode("{}"));
+ const accessor=enc.encode("{}");let reads=0;Object.defineProperty(accessor,"byteLength",{get(){reads++;throw new TypeError("synthetic size shadow")}});
+ const backing=enc.encode("xx{}yy"),sub=backing.subarray(2,4);
+ const wide=Object.create(null);for(let i=0;i<53000;i++)wide["k"+i]=0;
+ let sorts=0;const original=Array.prototype.sort;let wideResult;
+ try{Array.prototype.sort=function(...args){if(this.length===53000&&this[0]==="k0")sorts++;return original.apply(this,args)};wideResult=crResult(canonicalBytes(wide))}
+ finally{Array.prototype.sort=original}
+ const cases={oversized:observe(large),shared:observe(shared),accessor:observe(accessor),reads,subview:observe(sub),wide:wideResult,sorts,ordinary:dec.decode(pass(canonicalBytes({b:2,a:1})))};
+ console.log("WDX_FINAL_WITNESS "+JSON.stringify({id:"FINAL-T02",cases}));
+ assert.deepEqual(cases,{oversized:"FAIL:parse:resource_record_bytes",shared:"FAIL:parse:parse_input",accessor:"PASS:parse:",reads:0,subview:"PASS:parse:",wide:"FAIL:canonical:resource_record_bytes",sorts:0,ordinary:'{"a":1,"b":2}'});
+});

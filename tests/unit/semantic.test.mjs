@@ -221,3 +221,23 @@ test("CR-002-011 intrinsic byte admission before snapshot allocation",async()=>{
  const cases={oversized:await run(large),shared:await run(shared),shadow:await run(shadow),subview:await run(sub),accessor:await run(accessor),reads,aggregate:crResult(aggregateResult)};
  crWitness("CR-002-011",cases,{oversized:{result:"FAIL:semantic:resource_record_bytes",hashes:0},shared:{result:"FAIL:semantic:shape_inventory_entry",hashes:0},shadow:{result:"PASS:semantic:",hashes:3},subview:{result:"PASS:semantic:",hashes:3},accessor:{result:"PASS:semantic:",hashes:3},reads:0,aggregate:"FAIL:semantic:resource_aggregate_bytes"});
 });
+
+test("FINAL-T06 fractional chronology and bounded diagnostic growth",async()=>{
+ const c=await core(),{compareTime}=await import("../../dist/core/references.js");
+ const prefix="2026-01-01T00:00:00.",long=prefix+"1"+"0".repeat(2048)+"2Z",short=prefix+"1Z",equal=prefix+"1"+"0".repeat(32)+"Z";
+ const originalPad=String.prototype.padEnd,originalReplace=String.prototype.replace;let padded=0,suffixCalls=0,order,tie;
+ try{
+   String.prototype.padEnd=function(n,...args){if(n>this.length)padded+=n-this.length;return originalPad.call(this,n,...args)};
+   String.prototype.replace=function(pattern,...args){if(pattern instanceof RegExp&&pattern.source==="0+$")suffixCalls++;return originalReplace.call(this,pattern,...args)};
+   order=compareTime(long,short);tie=compareTime(equal,short);
+ }finally{String.prototype.padEnd=originalPad;String.prototype.replace=originalReplace}
+ const diagnose=async count=>{
+   const x=await inventory(c),missing={...ref(x.pins[0]),id:uuid(91)};
+   x.chr.provenance=[ref(x.pins[0]),...Array(count).fill(missing)];
+   const result=await c.validateInventory([...x.pins.slice(0,2),await pin(c,x.chr)],x.context);
+   return {status:result.status,count:result.issues.length,onlyMissing:result.issues.every(i=>i.code==="missing_ref"),ordered:result.issues.every((i,n)=>n===0||result.issues[n-1].path<=i.path)};
+ };
+ const cases={order,tie,padded,suffixCalls,small:await diagnose(16),large:await diagnose(32)};
+ console.log("WDX_FINAL_WITNESS "+JSON.stringify({id:"FINAL-T06",cases}));
+ assert.deepEqual(cases,{order:1,tie:0,padded:0,suffixCalls:0,small:{status:"FAIL",count:16,onlyMissing:true,ordered:true},large:{status:"FAIL",count:32,onlyMissing:true,ordered:true}});
+});
