@@ -1,7 +1,7 @@
 name: WDX W02 native bounded review rework
 on:
   push:
-    branches: [verify/wdx-w02-native-rework-3]
+    branches: [verify/wdx-w02-native-rework-import-3]
 permissions: {}
 jobs:
   rework:
@@ -29,6 +29,7 @@ jobs:
         run: |
           import hashlib,json,os,pathlib,subprocess,sys
           root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
           from tools import session,install
           assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
           assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="f368779c59c0c5fd0eb01c7bb732208ec6a401d7"
