@@ -1,0 +1,51 @@
+name: WDX W02 WP06 test-first qualification
+on:
+  push:
+    branches: [verify/wdx-w02-wp06-3]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5629da4ef226bd08cdc847ffca330c9cbfe3aa48
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Expected WP06 RED
+        shell: python
+        run: |
+          import re, subprocess, sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="5629da4ef226bd08cdc847ffca330c9cbfe3aa48"
+          result=subprocess.run([sys.executable,"-B","-m","unittest","discover","-s","tests","-p","test_foundation.py","-v"],capture_output=True,text=True,encoding="utf-8",errors="replace")
+          print(result.stdout)
+          print(result.stderr)
+          assert result.returncode == 1
+          assert "Ran 25 tests" in result.stderr
+          failures=re.findall(r"^FAIL: (test_[a-z_]+) ",result.stderr,re.M)
+          assert set(failures)=={"test_orientation","test_version","test_exact_scope","test_workflow_contract"},failures
+          assert "ERROR:" not in result.stderr
+          print("WDX_WP06_RED 5629da4ef226bd08cdc847ffca330c9cbfe3aa48 a89d4a1a6f1b2f00ab2a8102d4593bc73e28e42b")
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bc2588df4253a9919d03f1349ff2aa2788cdb36c
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact WP06 GREEN
+        shell: python
+        run: |
+          import subprocess, sys
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="bc2588df4253a9919d03f1349ff2aa2788cdb36c"
+          assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()=="026461a00b9f820af9a964c4e366947e23f634eb"
+          subprocess.run([sys.executable,"-B","-m","unittest","discover","-s","tests","-p","test_foundation.py","-v"],check=True)
+          print("WDX_WP06_GREEN bc2588df4253a9919d03f1349ff2aa2788cdb36c 026461a00b9f820af9a964c4e366947e23f634eb")
