@@ -1,0 +1,146 @@
+name: WaifuDex README HQ draft verification
+on:
+  push:
+    branches: [verify/readme-v0.0.0.2]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact event revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a134d294ec0c0cebbd99767c0a788e5b5d3baaa7
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Verify actual checkout
+        shell: python
+        run: |
+          import os, subprocess, sys
+          actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          assert actual == "a134d294ec0c0cebbd99767c0a788e5b5d3baaa7"
+          assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()=="b5594e5f460307ddeaac65802afbd6b3fc9e8405"
+          assert subprocess.check_output(["git","diff","--name-only","1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5","HEAD"],text=True).splitlines()==["README.md"]
+          print("WDX_TESTED_SHA", actual)
+          print("Python", sys.version)
+          print("Event", os.environ["GITHUB_EVENT_NAME"], "Runner", os.environ["RUNNER_OS"])
+      - name: Historical W01 regression suite
+        shell: python
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          import pathlib, subprocess, sys, tempfile
+          baseline = "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          root = pathlib.Path(tempfile.mkdtemp(prefix="wdx-w01-")) / "historical"
+          subprocess.run(["git", "worktree", "add", "--detach", str(root), baseline], check=True)
+          try:
+              assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() == baseline
+              assert subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=root, text=True).strip() == "ab535b0620e29eb4bf461d4500c1ed9fa23694b4"
+              assert subprocess.check_output(["git", "rev-parse", "HEAD:tests/test_foundation.py"], cwd=root, text=True).strip() == "69cf05f1f2fdad2a9f95cb77bbddb48fe172fd44"
+              subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_foundation.py", "-v"], cwd=root, check=True)
+              print("WDX_W01_REGRESSION_SHA", baseline)
+          finally:
+              subprocess.run(["git", "worktree", "remove", "--force", str(root)], check=True)
+      - name: Foundation suite
+        shell: python
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          import subprocess, sys
+          subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_foundation.py", "-v"], check=True)
+      - name: Locked toolchain and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = 'v24.23.0'
+          test "$(npm --version)" = '11.21.3'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node --input-type=module -e 'import fs from "node:fs"; import {createHash} from "node:crypto"; const h=createHash("sha256").update(fs.readFileSync("dist/validators.mjs")).digest("hex"); fs.writeFileSync("dist/.first-validator-sha256",h); console.log("WDX_BUILD_SHA256",h)'
+          npm run build
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; import {createHash} from "node:crypto"; const h=createHash("sha256").update(fs.readFileSync("dist/validators.mjs")).digest("hex"); assert.equal(h,fs.readFileSync("dist/.first-validator-sha256","utf8")); console.log("WDX_BUILD_REPRODUCED",h)'
+          git diff --exit-code
+      - name: UCMS core suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          git diff --exit-code
+      - name: Dependency, license and tracked scope readback
+        shell: python
+        run: |
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          lock_path = root / "package-lock.json"
+          lock = json.loads(lock_path.read_text(encoding="utf-8"))
+          assert lock["lockfileVersion"] == 3
+          notice = (root / "NOTICE.md").read_text(encoding="utf-8")
+          for name, item in lock["packages"].items():
+              if not name:
+                  continue
+              assert item["integrity"].startswith("sha512-")
+              assert item["resolved"].startswith("https://registry.npmjs.org/")
+              installed = json.loads((root / name / "package.json").read_text(encoding="utf-8"))
+              assert installed["version"] == item["version"]
+              assert installed["name"] + " " + installed["version"] in notice
+              licenses = [p for p in (root / name).iterdir() if p.is_file() and p.name.lower().split(".")[0] in ("license", "licence")]
+              assert licenses
+              for p in licenses:
+                  assert hashlib.sha256(p.read_bytes()).hexdigest() in notice
+          assert not subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"])
+          subprocess.run(["git", "diff", "--exit-code"], check=True)
+          print("WDX_LOCK_SHA256", hashlib.sha256(subprocess.check_output(["git", "show", "HEAD:package-lock.json"])).hexdigest())
+          print("WDX_FIXTURES_SYNTHETIC", json.loads((root / "tests/fixtures/synthetic/ucms-records.json").read_text(encoding="utf-8"))["synthetic_only"])
+      - name: README static navigation and orientation
+        shell: python
+        run: |
+          import pathlib,re,subprocess
+          s=pathlib.Path("README.md").read_text(encoding="utf-8")
+          tracked=set(subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD"],text=True).splitlines())
+          for link in re.findall(r"\]\(([^)]+)\)",s):
+              if link.startswith("https://"): continue
+              p=pathlib.Path(link)
+              assert link in tracked or any(x.startswith(link+"/") for x in tracked),link
+              assert p.exists(),link
+          assert len(re.findall(r"^# ",s,re.M))==1
+          assert "not an active installation" in s and "separate private adopter collection" in s
+          print("WDX_README_STATIC PASS")
+  upstream-readme-hq:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: vixttha/README-HQ
+          ref: b1bbc9a72a5193afcaeaf823f097753070bfa43f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Verify pinned upstream README HQ
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b1bbc9a72a5193afcaeaf823f097753070bfa43f"
+          test "$(git rev-parse HEAD:tools/check_readme_hq.py)" = "1c1cd74cb23c899a67b9826dc1b0aafcda97e3a0"
+          python tools/check_readme_hq.py
