@@ -1,7 +1,7 @@
 name: WDX W02 WP01 test-first qualification
 on:
   push:
-    branches: [verify/wdx-w02-wp01-3]
+    branches: [verify/wdx-w02-wp01-tap-3]
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "f469ac9c61ea818e8612a24e07120c4a6280378d"
           set +e
-          node --test tests/unit/schema.test.mjs > red.log 2>&1
+          node --test --test-reporter=tap tests/unit/schema.test.mjs > red.log 2>&1
           status=$?
           set -e
           cat red.log
@@ -48,6 +48,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "3322c78ae06865a4bc5d27e73c4c5f8fca6a024f"
           test "$(git rev-parse HEAD^{tree})" = "d4112e6dd2cfbdfdbf0812ac74e37b3cf9fbec08"
           npm ci --ignore-scripts --no-audit --no-fund
-          node --test tests/unit/schema.test.mjs
+          node --test --test-reporter=tap tests/unit/schema.test.mjs
           git diff --exit-code
           echo WDX_WP01_GREEN 3322c78ae06865a4bc5d27e73c4c5f8fca6a024f d4112e6dd2cfbdfdbf0812ac74e37b3cf9fbec08
