@@ -1,0 +1,94 @@
+name: WDX W02 ARC-001 deterministic RED
+on:
+  push:
+    branches: [verify/wdx-w02-arc-red-3]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f3efebc2eee22c9cde1a4ac06062083a5b07e95c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Exact ARC RED ancestry and immutable scope
+        shell: python
+        run: |
+          import hashlib,json,os,subprocess
+          def git(*args):
+              return subprocess.check_output(["git",*args],timeout=30)
+          assert git("rev-parse","HEAD").decode().strip()=="f3efebc2eee22c9cde1a4ac06062083a5b07e95c"
+          assert git("rev-parse","HEAD^{tree}").decode().strip()=="c81dcb0a37352e85c507e67c12d9bcf330e00b69"
+          assert git("rev-parse","HEAD^").decode().strip()=="50a0a715311d2e424c090fe1429ef71f2c98c2bb"
+          paths=set(["tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"])
+          assert set(git("diff","--name-status","50a0a715311d2e424c090fe1429ef71f2c98c2bb","HEAD").decode().splitlines())=={"M\t"+p for p in paths}
+          for path in paths:
+              assert git("show","HEAD:"+path).startswith(git("show","50a0a715311d2e424c090fe1429ef71f2c98c2bb:"+path)),path
+          for path in ["package-lock.json","package.json","tests/fixtures/synthetic/ucms-records.json","tests/test_foundation.py"]:
+              assert git("show","HEAD:"+path)==git("show","50a0a715311d2e424c090fe1429ef71f2c98c2bb:"+path),path
+          assert hashlib.sha256(git("show","HEAD:package-lock.json")).hexdigest()=="72f1db1ae29cb362bd26856822acef416b9691a734fb468907d3f9c29fb52f1f"
+          assert json.loads(git("show","HEAD:tests/fixtures/synthetic/ucms-records.json"))["synthetic_only"] is True
+          assert not git("status","--porcelain","--untracked-files=all")
+          print("WDX_ARC_BINDING "+json.dumps({"checkout":"f3efebc2eee22c9cde1a4ac06062083a5b07e95c","tree":"c81dcb0a37352e85c507e67c12d9bcf330e00b69","parent":"50a0a715311d2e424c090fe1429ef71f2c98c2bb","runner":os.environ["RUNNER_OS"],"run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"]}),flush=True)
+      - name: Locked RED build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = 'v24.23.0'
+          test "$(npm --version)" = '11.21.3'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code
+      - name: Exact independent ARC RED witnesses
+        shell: python
+        run: |
+          import json,re,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          sys.stderr.reconfigure(encoding="utf-8")
+          p=subprocess.run(["node","--test","--test-concurrency=1","--test-reporter=tap",*["tests/unit/schema.test.mjs","tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"]],capture_output=True,encoding="utf-8",timeout=600)
+          print(p.stdout,flush=True)
+          print(p.stderr,file=sys.stderr,flush=True)
+          expected=json.loads("{\"ARC-T01\":{\"appended\":{\"result\":\"PASS:semantic:\",\"count\":4,\"calls\":4},\"removed\":{\"result\":\"PASS:semantic:\",\"count\":2,\"calls\":2},\"digestChanged\":{\"result\":\"FAIL:semantic:digest_mismatch\",\"count\":null,\"calls\":3},\"laterBytes\":{\"result\":\"FAIL:semantic:resource_record_bytes\",\"count\":null,\"calls\":2}},\"ARC-T02\":{\"context\":\"PASS:semantic:\",\"captured\":false,\"calls\":1,\"replaced\":2,\"units\":\"FAIL:semantic:unit_unregistered\",\"collection\":\"FAIL:semantic:scope_collection_missing,scope_home_collection\",\"collectionCaptured\":false,\"shared\":\"PASS:semantic:\",\"detached\":\"TypeError\"},\"ARC-T03\":{\"time\":{\"result\":\"PASS:registration:\",\"captured\":false,\"hashes\":0,\"replaced\":4,\"allocations\":1},\"allocator\":{\"result\":\"PASS:registration:\",\"captured\":false,\"hashes\":0,\"replaced\":4,\"allocations\":1},\"candidate\":{\"result\":\"PASS:registration:\",\"captured\":false,\"hashes\":1,\"replaced\":3,\"allocations\":1},\"combined\":{\"result\":\"PASS:registration:\",\"captured\":false,\"hashes\":4,\"replaced\":0,\"allocations\":1}},\"ARC-T04\":{\"historyAt\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"historyOver\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"unitsAt\":{\"result\":\"PASS:registration:\",\"allocations\":1,\"hashes\":4},\"unitsOver\":{\"result\":\"PASS:registration:\",\"allocations\":1,\"hashes\":4},\"auxAt\":\"PASS:semantic:\",\"auxOver\":\"PASS:semantic:\",\"combinedAux\":{\"result\":\"PASS:registration:\",\"allocations\":1,\"hashes\":4},\"combinedCount\":{\"result\":\"FAIL:semantic:resource_record_count\",\"allocations\":1,\"hashes\":1}},\"ARC-T05\":{\"same\":{\"result\":\"PASS\",\"source\":1},\"different\":{\"result\":\"PASS\",\"source\":0},\"collision\":{\"result\":\"PASS\",\"source\":1},\"original\":{\"result\":\"PASS\",\"source\":0},\"unknown\":{\"result\":\"PASS\",\"source\":0}},\"ARC-T06\":{\"originalSkip\":false,\"originalPass\":true,\"matched\":true,\"linear\":false,\"exact\":true,\"wrongDigest\":\"FAIL:registration:missing_ref\",\"wrongRevision\":\"FAIL:registration:missing_ref\",\"wrongType\":\"FAIL:registration:shape_source_ref\"}}")
+          expected_work=json.loads("{\"small\":{\"result\":\"PASS\",\"source\":0,\"ids\":8,\"worlds\":8,\"pairs\":64},\"large\":{\"result\":\"PASS\",\"source\":0,\"ids\":16,\"worlds\":16,\"pairs\":256},\"matched\":{\"result\":\"PASS\",\"source\":1,\"ids\":17,\"worlds\":17,\"pairs\":257}}")
+          names=["WP01 exact locked build inputs","WP01 trusted standalone pilot, strict data and repeatable bytes","WP01 dependency notices retain approved base scope","WP02 18 schemas compile and produce deterministic standalone ESM","WP02 all 18 synthetic records and required fields","WP02 all twenty domain groups and each stable leaf","WP02 claim states, typed refs, extensions and closed schemas","WP02 TypeScript discriminated contracts are generated and compile","CR-002-001 shared generated modules are tested serially","WP03 valid JSON grammar and fatal UTF-8","WP03 decoded duplicates, dangerous keys and invalid Unicode","WP03 safe integers, finite numeric representation and byte/depth limits","WP03 RFC 8785 accepted-subset canonical vectors and UTF-16 order","WP03 canonicalization rejects nondata, accessors, cycles and unsafe values","WP03 SHA-256 known vector, exact record digest and approval-link exclusion","CR-002-007 candidate digest fails closed for malformed payloads","WP04 strict structural validation and version dispatch","WP04 verified immutable inventory, duplicate equality and exact digest","WP04 exact typed references, revision and collection scope","WP04 pinned dependency cycle blocked, ordinary relationship cycle allowed","WP04 calendar, language, unit, canon and source validation","WP04 required extension blocked, optional opaque data inert, safe diagnostics","WP04 resource bounds before parse/hash and unavailable adapter","CR-002-002 derivatives require distinct asset identity","CR-002-003 DNA basis precedes consuming revision","CR-002-005 lowercase RFC3339 input keeps exact stored bytes","ARC-T01 stable admitted inventory membership pin metadata and bytes","ARC-T02 stable validation context registry adapter and buffer ownership","WP05 minimum original draft, identity, source and nonmutation","WP05 species draft, names, symbols and exact pinned history","WP05 imported and interpretation provenance, uncertainty and duplicate advisory","WP05 explicitly underage or conflicting evidence blocks before allocation","WP05 prior identity history, display allocation and scope fail closed","WP05 completeness denominator and missing-field suggestions","WP05 reject unknown input, unresolved refs and required extension","CR-002-004 registration accepts exact long historical display IDs","CR-002-006 private-use BCP47 tags normalize without merging duplicates","ARC-T03 stable registration context across callbacks and hashing","ARC-T04 auxiliary limits and combined inventory admission","ARC-T05 exact normalized duplicate semantics without composite ambiguity","ARC-T06 deterministic bounded duplicate work and exact source pins"]
+          rows=re.findall(r"^(ok|not ok) (\d+) - ([^\r\n]+)$",p.stdout,re.M)
+          observed={}
+          work=[]
+          for line in p.stdout.splitlines():
+              if line.startswith("# WDX_ARC_WITNESS "):
+                  item=json.loads(line.removeprefix("# WDX_ARC_WITNESS "))
+                  assert item["id"] not in observed
+                  observed[item["id"]]=item["cases"]
+              if line.startswith("# WDX_ARC_WORK "):
+                  work.append(json.loads(line.removeprefix("# WDX_ARC_WORK ")))
+          print("WDX_ARC_RED_OBSERVED "+json.dumps(observed,sort_keys=True),flush=True)
+          print("WDX_ARC_RED_WORK "+json.dumps(work),flush=True)
+          assert len(rows)==len(names)==41 and len(set(n for _,_,n in rows))==41
+          assert set(n for _,_,n in rows)==set(names)
+          assert all((outcome=="not ok")==n.startswith("ARC-T") for outcome,_,n in rows)
+          assert observed==expected,{"expected":expected,"observed":observed}
+          assert work==[expected_work],work
+          assert p.returncode==1
+          for key,value in {"tests":41,"pass":35,"fail":6,"skipped":0,"cancelled":0,"todo":0}.items():
+              assert re.search(r"^# "+key+" "+str(value)+r"$",p.stdout,re.M),key
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()=="f3efebc2eee22c9cde1a4ac06062083a5b07e95c"
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],timeout=30)
+          print("WDX_ARC_RED_GATE PASS "+",".join(sorted(observed)),flush=True)
