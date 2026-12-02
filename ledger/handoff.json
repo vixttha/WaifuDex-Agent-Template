@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "bc2588df4253a9919d03f1349ff2aa2788cdb36c",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "bc2588df4253a9919d03f1349ff2aa2788cdb36c",
+    "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+    "integration_merge_sha": "542eac185c3ac0d463b07d1dedd04fef537b4d66",
     "issue": 3,
-    "next_action": "Owner authorized WDX-UCR-002 R1 through WP06, exact plan b52a62ef1f83183ba3a67d714cf45cbef1461474; scoped delivery and dependency pilot approved. No staging or integration.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "WDX-UCR-002 R1 exact owner-accepted candidate and PR #4 preview; 78/78 each OS, exact checkout and reproducible validator reviewed; CodeRabbit review pending, do not stage until reconciled. Next phase Validate",
+    "phase": "Validate",
+    "pull_request": 4,
     "version": "v0.0.0.2"
   },
   "history": [
