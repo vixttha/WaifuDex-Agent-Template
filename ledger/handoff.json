@@ -1,16 +1,12 @@
 {
   "active": {
-    "candidate_sha": "50a0a715311d2e424c090fe1429ef71f2c98c2bb",
-    "evidence": [
-      "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46913759166/attempts/1"
-    ],
-    "fix_sha": "50a0a715311d2e424c090fe1429ef71f2c98c2bb",
-    "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
-    "integration_merge_sha": "2fe2313fcd0cb542e88abf2082a2dec4e36c3659",
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
     "issue": 3,
-    "next_action": "WDX-UCR-002 R1 corrected candidate and PR #4 preview; RED 46900381539 seven exact witnesses both OS, GREEN 46913745411 and 46913759166 85/85 each OS (340/340), exact checkout, matching validator and frozen scope reviewed; CodeRabbit reconciliation required before Internal Auditor completion, no staging. Next phase Internal Auditor",
-    "phase": "Internal Auditor",
-    "pull_request": 4,
+    "next_action": "Owner approved WDX-UCR-002-ARC-001 R1, CR-002-008\u2013010, ARC-01\u201315, D01\u201312, WP01\u201306, T01\u201306, AC01\u201318; five paths, 35 inherited Node groups, both Python suites, 34 criteria and 46 paths; snapshot semantics, identity-only warnings, 100000 history rows, 5000 units, 16 MiB auxiliary text; exact RED before implementation; no staging or integration.",
+    "phase": "Worker",
+    "pull_request": null,
     "version": "v0.0.0.2"
   },
   "history": [
@@ -66,6 +62,25 @@
         "integration_merge_sha": "542eac185c3ac0d463b07d1dedd04fef537b4d66",
         "issue": 3,
         "next_action": "WDX-UCR-002 R1 exact owner-accepted candidate and PR #4 preview; 78/78 each OS, exact checkout and reproducible validator reviewed; CodeRabbit review pending, do not stage until reconciled. Next phase Internal Auditor",
+        "phase": "Internal Auditor",
+        "pull_request": 4,
+        "version": "v0.0.0.2"
+      },
+      "merged_sha": null
+    },
+    {
+      "decision": "Owner approved WDX-UCR-002-ARC-001 R1, CR-002-008\u2013010, ARC-01\u201315, D01\u201312, WP01\u201306, T01\u201306, AC01\u201318; five paths, 35 inherited Node groups, both Python suites, 34 criteria and 46 paths; snapshot semantics, identity-only warnings, 100000 history rows, 5000 units, 16 MiB auxiliary text; exact RED before implementation; no staging or integration.",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "50a0a715311d2e424c090fe1429ef71f2c98c2bb",
+        "evidence": [
+          "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46913759166/attempts/1"
+        ],
+        "fix_sha": "50a0a715311d2e424c090fe1429ef71f2c98c2bb",
+        "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+        "integration_merge_sha": "2fe2313fcd0cb542e88abf2082a2dec4e36c3659",
+        "issue": 3,
+        "next_action": "WDX-UCR-002 R1 corrected candidate and PR #4 preview; RED 46900381539 seven exact witnesses both OS, GREEN 46913745411 and 46913759166 85/85 each OS (340/340), exact checkout, matching validator and frozen scope reviewed; CodeRabbit reconciliation required before Internal Auditor completion, no staging. Next phase Internal Auditor",
         "phase": "Internal Auditor",
         "pull_request": 4,
         "version": "v0.0.0.2"
