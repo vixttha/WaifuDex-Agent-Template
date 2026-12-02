@@ -1,4 +1,4 @@
-"""Synthetic, dependency-free W01 foundation checks; not runtime enforcement."""
+"""W02 revision-aware foundation regression checks. Exact W01 suite is run separately."""
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -7,8 +7,12 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "bdbacf33789ef07ee747fbef912c849836e30fd1"
-PATHS = set([".github/workflows/foundation.yml",".gitignore","AGENTS.md","GATE.md","LICENSE","LIFECYCLE.md","NOTICE.md","README.md","STANDARD.md","VERSION","WORKFLOW.md","docs/architecture/FOUNDATION.md","skills/waifudex/SKILL.md","templates/capability-catalog.example.json","templates/configuration.example.json","templates/handoff.example.json","templates/install-manifest.example.json","templates/receipt.example.json","tests/test_foundation.py"])
+BASE = "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+HISTORICAL_TREE = "ab535b0620e29eb4bf461d4500c1ed9fa23694b4"
+HISTORICAL_TEST_BLOB = "69cf05f1f2fdad2a9f95cb77bbddb48fe172fd44"
+MODIFIED = set([".github/workflows/foundation.yml",".gitignore","NOTICE.md","README.md","VERSION","tests/test_foundation.py"])
+CREATED = set(["build/compile-validators.mjs","docs/architecture/UCMS-V1.md","package-lock.json","package.json","schemas/ucms/v1/artwork.schema.json","schemas/ucms/v1/asset.schema.json","schemas/ucms/v1/character.schema.json","schemas/ucms/v1/character_dna.schema.json","schemas/ucms/v1/character_revision.schema.json","schemas/ucms/v1/collection.schema.json","schemas/ucms/v1/common.schema.json","schemas/ucms/v1/decision.schema.json","schemas/ucms/v1/design_item.schema.json","schemas/ucms/v1/design_preset.schema.json","schemas/ucms/v1/domains.schema.json","schemas/ucms/v1/envelope.schema.json","schemas/ucms/v1/field-registry.json","schemas/ucms/v1/fingerprint.schema.json","schemas/ucms/v1/generation.schema.json","schemas/ucms/v1/journal_entry.schema.json","schemas/ucms/v1/master_reference.schema.json","schemas/ucms/v1/recipe.schema.json","schemas/ucms/v1/relationship.schema.json","schemas/ucms/v1/source.schema.json","schemas/ucms/v1/variation.schema.json","schemas/ucms/v1/world.schema.json","src/core/canonical.ts","src/core/completeness.ts","src/core/index.ts","src/core/parse.ts","src/core/references.ts","src/core/registration.ts","src/core/types.ts","src/core/validate.ts","tests/fixtures/synthetic/ucms-records.json","tests/unit/parse.test.mjs","tests/unit/registration.test.mjs","tests/unit/schema.test.mjs","tests/unit/semantic.test.mjs","tsconfig.json"])
+PATHS = set([".github/workflows/foundation.yml",".gitignore","AGENTS.md","GATE.md","LICENSE","LIFECYCLE.md","NOTICE.md","README.md","STANDARD.md","VERSION","WORKFLOW.md","build/compile-validators.mjs","docs/architecture/FOUNDATION.md","docs/architecture/UCMS-V1.md","package-lock.json","package.json","schemas/ucms/v1/artwork.schema.json","schemas/ucms/v1/asset.schema.json","schemas/ucms/v1/character.schema.json","schemas/ucms/v1/character_dna.schema.json","schemas/ucms/v1/character_revision.schema.json","schemas/ucms/v1/collection.schema.json","schemas/ucms/v1/common.schema.json","schemas/ucms/v1/decision.schema.json","schemas/ucms/v1/design_item.schema.json","schemas/ucms/v1/design_preset.schema.json","schemas/ucms/v1/domains.schema.json","schemas/ucms/v1/envelope.schema.json","schemas/ucms/v1/field-registry.json","schemas/ucms/v1/fingerprint.schema.json","schemas/ucms/v1/generation.schema.json","schemas/ucms/v1/journal_entry.schema.json","schemas/ucms/v1/master_reference.schema.json","schemas/ucms/v1/recipe.schema.json","schemas/ucms/v1/relationship.schema.json","schemas/ucms/v1/source.schema.json","schemas/ucms/v1/variation.schema.json","schemas/ucms/v1/world.schema.json","skills/waifudex/SKILL.md","src/core/canonical.ts","src/core/completeness.ts","src/core/index.ts","src/core/parse.ts","src/core/references.ts","src/core/registration.ts","src/core/types.ts","src/core/validate.ts","templates/capability-catalog.example.json","templates/configuration.example.json","templates/handoff.example.json","templates/install-manifest.example.json","templates/receipt.example.json","tests/fixtures/synthetic/ucms-records.json","tests/test_foundation.py","tests/unit/parse.test.mjs","tests/unit/registration.test.mjs","tests/unit/schema.test.mjs","tests/unit/semantic.test.mjs","tsconfig.json"])
 EXAMPLES = json.loads("{\"install-manifest.example.json\":{\"example_only\":true,\"schema_version\":1,\"product\":\"WaifuDex\",\"package_version\":\"v0.0.0.1\",\"installation_id\":null,\"source_repository\":null,\"source_commit\":null,\"target_repository\":null,\"target_branch\":null,\"target_baseline_sha\":null,\"package_files\":{},\"lifecycle\":\"planned\",\"selected_layers\":[1,2,3],\"collection_binding\":null},\"configuration.example.json\":{\"example_only\":true,\"schema_version\":1,\"enabled\":false,\"agent_name\":null,\"persona\":null,\"mode\":\"advisory\",\"allowed_operations\":[],\"allowed_providers\":[],\"collection_binding\":null},\"handoff.example.json\":{\"example_only\":true,\"schema_version\":1,\"active\":null,\"last_verified_revision\":null,\"collection_manifest_digest\":null,\"pending\":[],\"evidence\":[]},\"receipt.example.json\":{\"example_only\":true,\"schema_version\":1,\"outcome\":\"not_run\",\"operation_id\":null,\"capability_id\":null,\"source_sha\":null,\"target_sha\":null,\"tested_sha\":null,\"run_id\":null,\"attempt\":null,\"jobs\":[],\"artifacts\":[],\"actual_effects\":[],\"limitations\":[\"synthetic example; no operation executed\"]},\"capability-catalog.example.json\":{\"example_only\":true,\"schema_version\":1,\"capabilities\":[{\"id\":\"C01\",\"name\":\"discovery\",\"version\":\"1.0.0\",\"effect\":\"read\",\"status\":\"planned\",\"inputs\":[],\"outputs\":[],\"failure\":\"blocked_or_manual\"},{\"id\":\"C02\",\"name\":\"plan-task\",\"version\":\"1.0.0\",\"effect\":\"propose\",\"status\":\"planned\",\"inputs\":[],\"outputs\":[],\"failure\":\"blocked_or_manual\"},{\"id\":\"C03\",\"name\":\"manual-fallback\",\"version\":\"1.0.0\",\"effect\":\"propose\",\"status\":\"planned\",\"inputs\":[],\"outputs\":[],\"failure\":\"blocked_or_manual\"}]}}")
 PHASES = "Head → Worker → Validate → Internal Auditor → Head"
 HEADINGS = {
@@ -120,10 +124,13 @@ class FoundationTests(unittest.TestCase):
         for phrase in ("reusable public source", "not an active installation", "separate private adopter collection", "[AGENTS.md](AGENTS.md)", "(docs/architecture/FOUNDATION.md)"):
             self.assertIn(phrase, readme)
         self.assertIn("Public reusable source and future private adopter installation are separate", self.required("docs/architecture/FOUNDATION.md"))
+        self.assertIn("v0.0.0.2", readme)
+        self.assertIn("validated draft", readme)
+        self.assertIn("(docs/architecture/UCMS-V1.md)", readme)
 
     def test_version(self):
         self.required("VERSION")
-        self.assertEqual(git("show", "HEAD:VERSION"), b"v0.0.0.1\n")
+        self.assertEqual(git("show", "HEAD:VERSION"), b"v0.0.0.2\n")
         self.assertIn("not release", self.required("docs/architecture/FOUNDATION.md"))
 
     def test_license_presence(self):
@@ -143,13 +150,27 @@ class FoundationTests(unittest.TestCase):
     def test_no_runtime_network(self):
         self.assertIn("No mandatory telemetry", self.required("docs/architecture/FOUNDATION.md"))
         self.assertIn("Product runtime code absent", self.required("docs/architecture/FOUNDATION.md"))
-        self.assertFalse(any(p.startswith(("src/", "build/")) or p in ("package.json", "requirements.txt", "pyproject.toml") for p, _ in tracked_entries()))
+        # W01 had no product runtime. W02 adds only pure bounded data modules.
+        pkg = read_json_strict(ROOT / "package.json")
+        self.assertIs(pkg["private"], True)
+        self.assertNotIn("bin", pkg)
+        self.assertEqual(pkg["dependencies"], {"ajv": "8.20.0"})
+        self.assertEqual(pkg["devDependencies"], {"typescript": "5.9.3"})
+        self.assertFalse(any(p in ("requirements.txt", "pyproject.toml") for p, _ in tracked_entries()))
+        core_paths = [p for p, _ in tracked_entries() if p.startswith("src/")]
+        self.assertTrue(core_paths)
+        self.assertTrue(all(p.startswith("src/core/") and p.endswith(".ts") for p in core_paths))
+        import re
+        for p in core_paths:
+            code = self.required(p)
+            self.assertIsNone(re.search(r'\b(?:fetch|XMLHttpRequest|WebSocket|eval|Function|require)\s*\(', code), p)
+            self.assertIsNone(re.search(r'(?:from|import)\s*["\x27](?:node:|https?:|fs["\x27]|http["\x27]|https["\x27]|net["\x27])', code), p)
 
     def test_deferred_layers(self):
         doc = self.required("docs/architecture/FOUNDATION.md")
         self.assertIn("Layers 1–3 only", doc)
         self.assertIn("Layer 4 CLI and Layer 5 MCP deferred", doc)
-        self.assertFalse(any(p.startswith(("cli/", "mcp/", "src/")) for p, _ in tracked_entries()))
+        self.assertFalse(any(p.startswith(("cli/", "mcp/")) or (p.startswith("src/") and not p.startswith("src/core/")) for p, _ in tracked_entries()))
 
     def test_manifest_example(self):
         self.example("install-manifest.example.json")
@@ -245,12 +266,15 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(validate_scope(tracked_entries(), PATHS), [])
         self.assertEqual(subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", BASE, "HEAD"]).returncode, 0)
         changes = git("diff", "--name-status", "--no-renames", BASE, "HEAD").decode("utf-8").splitlines()
-        expected = {"M\tREADME.md"} | {"A\t" + p for p in PATHS - {"README.md"}}
+        expected = {"M\t" + p for p in MODIFIED} | {"A\t" + p for p in CREATED}
+        self.assertEqual(len(expected), 46)
         self.assertEqual(set(changes), expected)
+        self.assertEqual(git("rev-parse", BASE + "^{tree}").decode().strip(), HISTORICAL_TREE)
+        self.assertEqual(git("rev-parse", BASE + ":tests/test_foundation.py").decode().strip(), HISTORICAL_TEST_BLOB)
 
     def test_workflow_contract(self):
         doc = self.required(".github/workflows/foundation.yml")
-        for phrase in ("name: WaifuDex foundation", "branches: ['work/wdx-w01-issue-*', main]", "pull_request:", "branches: [main]", "workflow_dispatch:", "contents: read", "os: [ubuntu-latest, windows-latest]", "fail-fast: false", "timeout-minutes: 10", "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405", "persist-credentials: false", "fetch-depth: 0", 'actual == os.environ["GITHUB_SHA"]', "WDX_TESTED_SHA", '"unittest", "discover"', "check=True"):
+        for phrase in ("name: WaifuDex foundation", "branches: ['work/wdx-w01-issue-*', 'work/wdx-w02-issue-*', main]", "pull_request:", "branches: [main]", "workflow_dispatch:", "contents: read", "os: [ubuntu-latest, windows-latest]", "fail-fast: false", "timeout-minutes: 15", "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405", "persist-credentials: false", "fetch-depth: 0", 'actual == os.environ["GITHUB_SHA"]', "WDX_TESTED_SHA", '"unittest", "discover"', "check=True", "actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e", "node-version: '24.23.0'", "Historical W01 regression suite", "npm ci --ignore-scripts", "npm run build", "npm test", "WDX_BUILD_SHA256"):
             self.assertIn(phrase, doc)
         for banned in ("contents: write", "pull_request_target", "schedule:", "secrets.", "upload-artifact", "pip install", "npm install"):
             self.assertNotIn(banned, doc)
