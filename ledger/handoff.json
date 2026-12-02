@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "553f782b97e4c6be6064802b126e35064a573979",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "553f782b97e4c6be6064802b126e35064a573979",
+    "integration_base_sha": "0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa",
+    "integration_merge_sha": "2dfad2c2ae3b4bbcc4286b1e649d2da4c4bd64a5",
     "issue": 3,
-    "next_action": "Owner approved WDX-UCR-002-ARC-001 R1, CR-002-008\u2013010, ARC-01\u201315, D01\u201312, WP01\u201306, T01\u201306, AC01\u201318; five paths, 35 inherited Node groups, both Python suites, 34 criteria and 46 paths; snapshot semantics, identity-only warnings, 100000 history rows, 5000 units, 16 MiB auxiliary text; exact RED before implementation; no staging or integration.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "WDX-UCR-002 and ARC-001 R1; RED 46918505040 six exact witnesses both OS; GREEN 46922009837 and 46922396921 91/91 each OS (364/364), 13 correction witnesses identical, five-path subset and frozen scope; CodeRabbit reconciliation required before Internal Auditor completion; no staging. Next phase Validate",
+    "phase": "Validate",
+    "pull_request": 4,
     "version": "v0.0.0.2"
   },
   "history": [
