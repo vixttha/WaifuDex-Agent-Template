@@ -1,0 +1,74 @@
+name: WDX W02 seven findings RED reproduction
+on:
+  push:
+    branches: [verify/wdx-w02-cr-red-3]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ee8f08ce397ca24776a618ab0c81efbcce0b3281
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Exact RED checkout and locked build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'ee8f08ce397ca24776a618ab0c81efbcce0b3281'
+          test "$(git rev-parse HEAD^)" = 'bc2588df4253a9919d03f1349ff2aa2788cdb36c'
+          test "$(node --version)" = 'v24.23.0'
+          test "$(npm --version)" = '11.21.3'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code
+      - name: Controlled compiler write and concurrent import reproduction
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          import os,pathlib,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          hook=pathlib.Path(os.environ["RUNNER_TEMP"])/"wdx-cr001.cjs"
+          hook.write_text("const fs=require(\"node:fs\"),path=require(\"node:path\"),assert=require(\"node:assert/strict\"),{spawnSync}=require(\"node:child_process\");\nconst write=fs.writeFileSync,target=path.resolve(\"dist/core/validate.js\");\nlet seen=false;\nfs.writeFileSync=function(file,data,...rest){\n if(typeof file===\"string\"&&path.resolve(file)===target&&!seen){\n   seen=true;\n   write.call(fs,file,\"\",...rest);\n   try{\n     const result=spawnSync(process.execPath,[\"--input-type=module\",\"-e\",\"import {validateShape} from './dist/core/validate.js'; if(typeof validateShape!=='function')process.exit(9)\"],{cwd:process.cwd(),encoding:\"utf8\"});\n     assert.equal(result.status,1);\n     assert.match(result.stderr,/does not provide an export named ['\"]validateShape['\"]/);\n     console.log(\"WDX_CR001_CONTROLLED_INTERLEAVING reproduced\");\n   }finally{write.call(fs,file,data,...rest)}\n   return;\n }\n return write.call(fs,file,data,...rest);\n};\nprocess.on(\"exit\",()=>assert.ok(seen,\"TypeScript write was not intercepted\"));\n",encoding="utf-8")
+          probe=["node","--input-type=module","-e","import {validateShape} from './dist/core/validate.js'; if(typeof validateShape!=='function')process.exit(9)"]
+          subprocess.run(probe,check=True)
+          output=subprocess.run(["node","--require",str(hook),"node_modules/typescript/bin/tsc","-p","tsconfig.json"],capture_output=True,encoding="utf-8",check=True)
+          print(output.stdout,flush=True)
+          assert output.stdout.count("WDX_CR001_CONTROLLED_INTERLEAVING reproduced")==1
+          subprocess.run(probe,check=True)
+      - name: Exact seven RED tests and inherited node regressions
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          import re,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          sys.stderr.reconfigure(encoding="utf-8")
+          paths=["schema","parse","semantic","registration"]
+          p=subprocess.run(["node","--test","--test-concurrency=1","--test-reporter=tap",*["tests/unit/"+x+".test.mjs" for x in paths]],capture_output=True,encoding="utf-8")
+          print(p.stdout,flush=True)
+          print(p.stderr,file=sys.stderr,flush=True)
+          expected={"CR-002-%03d"%i for i in range(1,8)}
+          failures=re.findall(r"^not ok \d+ - (CR-002-\d{3}) ",p.stdout,re.M)
+          assert p.returncode==1 and set(failures)==expected and len(failures)==7
+          assert re.search(r"^# tests 35$",p.stdout,re.M) and re.search(r"^# pass 28$",p.stdout,re.M) and re.search(r"^# fail 7$",p.stdout,re.M)
+          assert re.search(r"^# skipped 0$",p.stdout,re.M) and re.search(r"^# cancelled 0$",p.stdout,re.M)
+          subprocess.run(["git","diff","--exit-code"],check=True)
+          print("WDX_CR_RED_CONFIRMED "+",".join(sorted(failures)),flush=True)
