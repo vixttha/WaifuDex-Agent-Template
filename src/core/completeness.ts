@@ -2,7 +2,7 @@
 // Results do not verify the authenticity of a source or grant creative authority.
 import type {Character,CharacterRevision,DomainMap,Issue,Result} from "./types.js";
 import {validateShape} from "./validate.js";
-import {issue,semanticFields} from "./references.js";
+import {issue,semanticFields,ordered} from "./references.js";
 export const REGISTRATION_PROFILE=Object.freeze({id:"registration",version:"1.0.0"} as const);
 export type Profile=typeof REGISTRATION_PROFILE;
 export type CompletenessKey="display_name"|"origin"|"adult_age"|"species"|"initial_provenance"|"collection_id";
@@ -31,7 +31,7 @@ export function completeness(record:Character,draftSnapshot:DomainMap|undefined,
  if(shaped.status!=="PASS"||shaped.value.record_type!=="character")return no("shape_character");
  const chr=shaped.value;
  const issues:Issue[]=semanticFields(chr,"",new Set());
- if(issues.length)return {status:"FAIL",phase:"completeness",issues};
+ if(issues.length)return {status:"FAIL",phase:"completeness",issues:ordered(issues)};
  let species:unknown;
  if(draftSnapshot!==undefined){
    // A temporary shape probe, not an allocated or persisted revision.
@@ -43,7 +43,7 @@ export function completeness(record:Character,draftSnapshot:DomainMap|undefined,
    // checks belong to validateInventory, which is required for registration.
    const speciesOnly:CharacterRevision={...result.value,payload:{...result.value.payload,snapshot:species===undefined?{}:{M01:{species:result.value.payload.snapshot.M01!.species!}}}};
    const semantic=semanticFields(speciesOnly,"",new Set());
-   if(semantic.length)return {status:"FAIL",phase:"completeness",issues:semantic};
+   if(semantic.length)return {status:"FAIL",phase:"completeness",issues:ordered(semantic)};
  }
  const fields:FieldAssessment[]=[
   {key:"display_name",status:"complete"},{key:"origin",status:"complete"},

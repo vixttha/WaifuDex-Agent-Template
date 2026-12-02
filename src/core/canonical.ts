@@ -38,6 +38,15 @@ export function canonicalBytes(value:Json):Result<Uint8Array>{
       if(proto!==null&&proto!==Object.prototype)bad("canonical_object");
       const keys=Reflect.ownKeys(x);
       if(keys.some(k=>typeof k!=="string"))bad("canonical_key");
+      // Each member needs quotes, a colon and at least one value byte.
+      // UTF-16 key length is a lower bound on JSON UTF-8 key bytes.
+      // Reflection itself is host-boundary work, but impossible objects need no sort.
+      let minimum=2+(keys.length?keys.length-1:0)+4*keys.length;
+      if(minimum>MAX_RECORD_BYTES-size)bad("resource_record_bytes");
+      for(const key of keys as string[]){
+        minimum+=key.length;
+        if(minimum>MAX_RECORD_BYTES-size)bad("resource_record_bytes");
+      }
       const sorted=(keys as string[]).sort();
       push("{");
       for(let i=0;i<sorted.length;i++){

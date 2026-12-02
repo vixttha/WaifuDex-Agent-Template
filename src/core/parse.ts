@@ -29,12 +29,36 @@ function reject(code:string):Result<never>{
   const issue:Issue={code,path:"/",severity:"error",required_action:"Supply valid bounded UTF-8 JSON."};
   return {status:"FAIL",phase:"parse",issues:[issue]};
 }
+// Use native view slots, never shadowable properties on caller-owned views.
+const typedArrayPrototype=Object.getPrototypeOf(Uint8Array.prototype);
+const intrinsicViewTag=Object.getOwnPropertyDescriptor(typedArrayPrototype,Symbol.toStringTag)!.get!;
+const intrinsicViewBuffer=Object.getOwnPropertyDescriptor(typedArrayPrototype,"buffer")!.get!;
+const intrinsicViewLength=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteLength")!.get!;
+const intrinsicViewOffset=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteOffset")!.get!;
+const intrinsicBufferLength=Object.getOwnPropertyDescriptor(ArrayBuffer.prototype,"byteLength")!.get!;
+const intrinsicViewValues=Uint8Array.prototype.values;
+export type ByteView={buffer:ArrayBuffer;length:number;offset:number};
+export function inspectByteView(value:unknown):ByteView|undefined{
+ try{
+   if(intrinsicViewTag.call(value)!=="Uint8Array")return undefined;
+   const buffer=intrinsicViewBuffer.call(value) as ArrayBuffer;
+   const capacity=intrinsicBufferLength.call(buffer) as number; // Reject shared backing stores.
+   intrinsicViewValues.call(value as Uint8Array); // Reject detached and out-of-bounds views.
+   const length=intrinsicViewLength.call(value) as number,offset=intrinsicViewOffset.call(value) as number;
+   if(offset+length>capacity)return undefined;
+   return {buffer,length,offset};
+ }catch{return undefined}
+}
 export function parseRecord(bytes:Uint8Array):Result<unknown>{
-  if(!(bytes instanceof Uint8Array))return reject("parse_input");
-  if(bytes.byteLength>MAX_RECORD_BYTES)return reject("resource_record_bytes");
-  if(bytes[0]===0xef && bytes[1]===0xbb && bytes[2]===0xbf)return reject("parse_bom");
+  const view=inspectByteView(bytes);
+  if(!view)return reject("parse_input");
+  if(view.length>MAX_RECORD_BYTES)return reject("resource_record_bytes");
   let input:string;
-  try{input=decoder.decode(bytes)}catch{return reject("parse_utf8")}
+  try{
+    const admitted=new Uint8Array(view.buffer,view.offset,view.length);
+    if(admitted[0]===0xef && admitted[1]===0xbb && admitted[2]===0xbf)return reject("parse_bom");
+    input=decoder.decode(admitted);
+  }catch{return reject("parse_utf8")}
   let pos=0;
   const ws=()=>{while(pos<input.length && (input[pos]===" "||input[pos]==="\t"||input[pos]==="\r"||input[pos]==="\n"))pos++};
   const take=(ch:string)=>{ws();if(input[pos]!==ch)fail("parse_syntax");pos++};

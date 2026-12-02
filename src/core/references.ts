@@ -69,14 +69,16 @@ export function timestamp(value:string):Time|undefined{
   if(zone!=="Z"){const oh=Number(zone.slice(1,3)),om=Number(zone.slice(4,6));if(oh>23||om>59)return;offset=(zone[0]==="-"?-1:1)*(oh*60+om)}
   const second=dt.getTime()/1000-offset*60;
   if(s===60){const iso=new Date(second*1000).toISOString();if(!iso.endsWith("T23:59:59.000Z")||!leapDays.has(iso.slice(0,10)))return}
-  return {second,leap:s===60?1:0,fraction:(m[7]??"").replace(/0+$/,"")};
+  const fraction=m[7]??"";let end=fraction.length;
+  while(end>0&&fraction.charCodeAt(end-1)===48)end--;
+  return {second,leap:s===60?1:0,fraction:end===fraction.length?fraction:fraction.slice(0,end)};
 }
 export function compareTime(a:string,b:string):number|undefined{
   const x=timestamp(a),y=timestamp(b);if(!x||!y)return;
   if(x.second!==y.second)return x.second<y.second?-1:1;
   if(x.leap!==y.leap)return x.leap-y.leap;
-  const n=Math.max(x.fraction.length,y.fraction.length);
-  return cmp(x.fraction.padEnd(n,"0"),y.fraction.padEnd(n,"0"));
+  // Trailing zeros were removed; lexicographic order then equals zero-padded order.
+  return cmp(x.fraction,y.fraction);
 }
 export function canonicalLanguage(value:string):string|undefined{
   if(value.toLowerCase()==="und")return "und";

@@ -1,7 +1,7 @@
 // Structural and semantic verification are separate. No canonical mutation or I/O.
 import * as validators from "../../dist/validators.mjs";
 import type {RecordEnvelope,RecordType,Json,Result,Issue,HashAdapter} from "./types.js";
-import {parseRecord,MAX_RECORD_BYTES,validText} from "./parse.js";
+import {parseRecord,MAX_RECORD_BYTES,validText,inspectByteView,type ByteView} from "./parse.js";
 import {canonicalBytes,digestRecord} from "./canonical.js";
 import {object,issue,ordered,keyOf,collectLinks,dependencyCycle,semanticFields,compareTime,UUID_PATTERN,DIGEST_PATTERN,type VerifiedRecord} from "./references.js";
 export const MAX_RECORD_VERSIONS=5000;
@@ -49,26 +49,6 @@ function deepFreeze<T>(x:T):T{
  return x;
 }
 function bytesEqual(a:Uint8Array,b:Uint8Array){return a.length===b.length&&a.every((v,i)=>v===b[i])}
-// Use native view slots, never shadowable properties on caller-owned views.
-const typedArrayPrototype=Object.getPrototypeOf(Uint8Array.prototype);
-const intrinsicViewTag=Object.getOwnPropertyDescriptor(typedArrayPrototype,Symbol.toStringTag)!.get!;
-const intrinsicViewBuffer=Object.getOwnPropertyDescriptor(typedArrayPrototype,"buffer")!.get!;
-const intrinsicViewLength=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteLength")!.get!;
-const intrinsicViewOffset=Object.getOwnPropertyDescriptor(typedArrayPrototype,"byteOffset")!.get!;
-const intrinsicBufferLength=Object.getOwnPropertyDescriptor(ArrayBuffer.prototype,"byteLength")!.get!;
-const intrinsicViewValues=Uint8Array.prototype.values;
-type ByteView={buffer:ArrayBuffer;length:number;offset:number};
-function inspectByteView(value:unknown):ByteView|undefined{
- try{
-   if(intrinsicViewTag.call(value)!=="Uint8Array")return undefined;
-   const buffer=intrinsicViewBuffer.call(value) as ArrayBuffer;
-   const capacity=intrinsicBufferLength.call(buffer) as number; // Reject shared backing stores.
-   intrinsicViewValues.call(value as Uint8Array); // Reject detached and out-of-bounds views.
-   const length=intrinsicViewLength.call(value) as number,offset=intrinsicViewOffset.call(value) as number;
-   if(offset+length>capacity)return undefined;
-   return {buffer,length,offset};
- }catch{return undefined}
-}
 // Capture and charge every supplied unit, including duplicates, before building a lookup.
 export function captureUnitRegistry(input:unknown):Checked<{units:readonly string[];bytes:number}>{
  const units=input===undefined?[]:input;

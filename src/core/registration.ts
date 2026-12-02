@@ -49,7 +49,11 @@ function normalizeLocalizedTree(node:unknown):void{
  if(typeof node.language==="string"&&typeof node.value==="string"&&Object.keys(node).length===2){
    const language=canonicalLanguage(node.language);if(language)node.language=language;
  }
- for(const v of Object.values(node))normalizeLocalizedTree(v);
+ for(const [key,v] of Object.entries(node)){
+   // A predicate value is opaque JSON, not localized metadata.
+   if(key==="value"&&Object.hasOwn(node,"key")&&Object.hasOwn(node,"operator"))continue;
+   normalizeLocalizedTree(v);
+ }
 }
 function sourceKeys(r:Character):Set<string>{
  const origin=r.payload.origin,claim=origin.source_identity,keys=new Set<string>();
@@ -107,7 +111,7 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  const parsed=parseRecord(canonical.value);
  if(parsed.status!=="PASS"||!object(parsed.value)||Object.keys(parsed.value).some(k=>!inputKeys.has(k)))return no("shape_registration");
  const raw=parsed.value;
- if(raw.age_evidence!==undefined&&!["unknown","adult","underage","conflicting"].includes(String(raw.age_evidence)))return no("shape_age_evidence","/age_evidence");
+ if(raw.age_evidence!==undefined&&(typeof raw.age_evidence!=="string"||!["unknown","adult","underage","conflicting"].includes(raw.age_evidence)))return no("shape_age_evidence","/age_evidence");
  if(raw.age_evidence==="underage"||raw.age_evidence==="conflicting")return no("eligibility_age_conflict","/adult_age");
  if(!object(raw.origin)||!Array.isArray(raw.origin.source_refs)||!object(raw.initial_provenance)||raw.source_refs!==undefined&&!Array.isArray(raw.source_refs))return no("shape_registration");
  // Normalization applies only to newly supplied localized claims, not stored records,
@@ -116,7 +120,7 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  if(raw.draft_snapshot!==undefined)normalizeLocalizedTree(raw.draft_snapshot);
  const value=raw as unknown as RegistrationInput;
  const sourceRefs=[value.initial_provenance,...value.origin.source_refs,...(value.source_refs??[])];
- if(sourceRefs.some(x=>!object(x)||typeof x.id!=="string"||typeof x.revision!=="number"||x.type!=="source"||typeof x.sha256!=="string"))return no("shape_source_ref","/initial_provenance");
+ if(sourceRefs.some(x=>!object(x)||Object.keys(x).length!==4||typeof x.id!=="string"||!UUID_PATTERN.test(x.id)||typeof x.revision!=="number"||!Number.isSafeInteger(x.revision)||x.revision<1||x.type!=="source"||typeof x.sha256!=="string"||!DIGEST_PATTERN.test(x.sha256)))return no("shape_source_ref","/initial_provenance");
  const provenance=[...new Map(sourceRefs.map(x=>[refKey(x),x])).values()];
  const collection=inventory.entries.filter(x=>x.record.record_type==="collection"&&x.record.id===collection_id);
  if(!collection.length)return no("scope_collection_missing","/collection_id","BLOCKED");
@@ -125,7 +129,7 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  // allocation, approval, registration side effect or durable meaning.
  const payload:Payload={display_name:value.display_name,origin:value.origin,adult_age:value.adult_age,maturity:"concept",activity:"active",approval:"draft",initial_provenance:value.initial_provenance,collection_id,
   ...(value.aliases!==undefined?{aliases:value.aliases}:{}),...(value.symbols!==undefined?{symbols:value.symbols}:{}),...(value.origin_relations!==undefined?{origin_relations:value.origin_relations}:{}),...(value.tags!==undefined?{tags:value.tags}:{}),...(value.favorite!==undefined?{favorite:value.favorite}:{}),...(value.rating!==undefined?{rating:value.rating}:{})};
- const common={standard:"WDX-UCMS",schema_version:"1.0.0",revision:1,privacy:"private",created_at:col.created_at,updated_at:col.created_at,provenance,extensions:value.extensions??{}} as const;
+ const common={standard:"WDX-UCMS",schema_version:"1.0.0",revision:1,privacy:"private",created_at:col.created_at,updated_at:col.created_at,provenance,extensions:value.extensions===undefined?{}:value.extensions} as const;
  const probe:Character={...common,record_type:"character",id:col.id,display_id:"WDX-CHR-000001",payload};
  const shape=validateShape(probe);
  if(shape.status!=="PASS")return shape;
@@ -150,8 +154,12 @@ export async function prepareRegistration(input:RegistrationInput,inventory:Vali
  }
  let now:string|undefined,id:string,revId:string|undefined;
  try{
-   now=normalizedTimestamp(clock());
+   const supplied:unknown=clock();
+   if(typeof supplied!=="string"||!validText(supplied))return no("unavailable_time","/","BLOCKED");
+   now=normalizedTimestamp(supplied);
    if(!now)return no("unavailable_time","/","BLOCKED");
+ }catch{return no("unavailable_time","/","BLOCKED")}
+ try{
    id=allocate_uuid();
    if(typeof id!=="string"||!UUID_PATTERN.test(id)||used.has(id))return no("identity_uuid_collision","/id");
    if(value.draft_snapshot!==undefined){
