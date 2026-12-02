@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 3,
+    "next_action": "Owner authorized WDX-UCR-002 R1 through WP06, exact plan b52a62ef1f83183ba3a67d714cf45cbef1461474; scoped delivery and dependency pilot approved. No staging or integration.",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.0.2"
+  },
   "history": [
     {
       "decision": "Owner approved exact WDX-RFE-001 R1 candidate 09522e6463c91669c463e4d17c6a80f6921a0057 and native staging of issue #1 on PR #2 plus ordinary Standard advisory validation on 2026-12-01; accepts W01 static/synthetic limitations; no merge, release, tag, closure, upgrade, scheduling or next version.",
