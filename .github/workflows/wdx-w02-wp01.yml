@@ -1,0 +1,53 @@
+name: WDX W02 WP01 test-first qualification
+on:
+  push:
+    branches: [verify/wdx-w02-wp01-3]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f469ac9c61ea818e8612a24e07120c4a6280378d
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Expected WP01 RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "f469ac9c61ea818e8612a24e07120c4a6280378d"
+          set +e
+          node --test tests/unit/schema.test.mjs > red.log 2>&1
+          status=$?
+          set -e
+          cat red.log
+          test "$status" = 1
+          grep -F 'WP01 missing' red.log
+          grep -F '# fail 3' red.log
+          rm red.log
+          echo WDX_WP01_RED f469ac9c61ea818e8612a24e07120c4a6280378d 284d44c8da8093fd87c5973c39f4123c4d053df1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3322c78ae06865a4bc5d27e73c4c5f8fca6a024f
+          persist-credentials: false
+      - name: Exact WP01 GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3322c78ae06865a4bc5d27e73c4c5f8fca6a024f"
+          test "$(git rev-parse HEAD^{tree})" = "d4112e6dd2cfbdfdbf0812ac74e37b3cf9fbec08"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/unit/schema.test.mjs
+          git diff --exit-code
+          echo WDX_WP01_GREEN 3322c78ae06865a4bc5d27e73c4c5f8fca6a024f d4112e6dd2cfbdfdbf0812ac74e37b3cf9fbec08
