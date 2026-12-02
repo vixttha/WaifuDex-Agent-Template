@@ -1,0 +1,55 @@
+name: WDX W02 FINAL chronology bounded rework
+on:
+  push:
+    branches: [verify/wdx-w02-final-time-rework-3]
+permissions: {}
+jobs:
+  rework:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4f83455e9715514f1ddfb20d8893314d80f96dba
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native exact rework transition
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import session,install
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="4f83455e9715514f1ddfb20d8893314d80f96dba"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          state=session.load(api,target,"4f83455e9715514f1ddfb20d8893314d80f96dba")
+          active=state["handoff"]["active"]
+          assert state["product_sha"]=="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          assert active["issue"]==3 and active["phase"]=="Internal Auditor" and active["candidate_sha"]=="9438904a54e69c3abf2e3b1c460a341a41a90bf4" and active["pull_request"]==4
+          assert len(state["handoff"]["history"])==5 and active["integration_merge_sha"]=="2dada208586eb32e61489e5a2912c3a6c9ea7b20"
+          session.require_fresh_snapshot(api,state,active)
+          note="FINAL-001 R1 approved related timestamp processing-cost concern; exact-head review 6155535722 confirms repeated per-edge timestamp parsing; WDX-ACD-001 R1 permits bounded equivalent defect correction; preserve 47 groups and all assertions, ten-path subset, 34 criteria and 46 paths, exact RED before correction; documented host own-key reflection limitation retained; no staging or integration."
+          ledger,handoff=session.advance(api,state,note,rework=True,issue=3)
+          assert ledger==state["ledger"] and handoff["history"][:-1]==state["handoff"]["history"] and handoff["history"][-1]["handoff"]==active
+          args=["--target",target,"--expected-sha",state["ref"],"advance","--issue","3","--rework","--note",note]
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          after=session.load(api,target)
+          assert after["ledger"]==ledger and after["handoff"]==handoff and after["handoff"]["active"]["phase"]=="Worker"
+          print("WDX_W02_REWORK "+json.dumps({"installed_sha":after["ref"],"active":after["handoff"]["active"],"archive":after["handoff"]["history"][-1]}),flush=True)
