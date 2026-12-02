@@ -1,0 +1,134 @@
+name: WDX W02 consolidated seven-finding RED
+on:
+  push:
+    branches: [verify/wdx-w02-cr-red-consolidated-3]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7ac0054269890e07948e9371c497f70d63dba962
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Exact RED ancestry and immutable scope
+        shell: python
+        run: |
+          import hashlib,json,os,subprocess,sys
+          def git(*args):
+              return subprocess.check_output(["git",*args],timeout=30)
+          assert git("rev-parse","HEAD").decode().strip()=="7ac0054269890e07948e9371c497f70d63dba962"
+          assert git("rev-parse","HEAD^{tree}").decode().strip()=="9465815e6bcfff4dabae18270863ce398c0e58a9"
+          assert git("rev-parse","HEAD^").decode().strip()=="ee8f08ce397ca24776a618ab0c81efbcce0b3281"
+          assert git("rev-parse","HEAD^^").decode().strip()=="bc2588df4253a9919d03f1349ff2aa2788cdb36c"
+          expected=set(["tests/unit/schema.test.mjs","tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"])
+          changes=git("diff","--name-status","bc2588df4253a9919d03f1349ff2aa2788cdb36c","HEAD").decode().splitlines()
+          assert set(changes)=={"M\t"+p for p in expected}
+          for path in expected:
+              assert git("show","HEAD:"+path).startswith(git("show","bc2588df4253a9919d03f1349ff2aa2788cdb36c:"+path)),path
+          for path in ["package-lock.json","package.json","tests/fixtures/synthetic/ucms-records.json","tests/test_foundation.py"]:
+              assert git("show","HEAD:"+path)==git("show","bc2588df4253a9919d03f1349ff2aa2788cdb36c:"+path),path
+          assert hashlib.sha256(git("show","HEAD:package-lock.json")).hexdigest()=="72f1db1ae29cb362bd26856822acef416b9691a734fb468907d3f9c29fb52f1f"
+          assert json.loads(git("show","HEAD:tests/fixtures/synthetic/ucms-records.json"))["synthetic_only"] is True
+          assert not git("status","--porcelain","--untracked-files=all")
+          print("WDX_RED_BINDING "+json.dumps({"checkout":"7ac0054269890e07948e9371c497f70d63dba962","tree":"9465815e6bcfff4dabae18270863ce398c0e58a9","original":"bc2588df4253a9919d03f1349ff2aa2788cdb36c","previous_tests":"ee8f08ce397ca24776a618ab0c81efbcce0b3281","run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"runner":os.environ["RUNNER_OS"]}),flush=True)
+      - name: Locked RED build
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = 'v24.23.0'
+          test "$(npm --version)" = '11.21.3'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code
+      - name: Genuine compiler truncation and independent import witness
+        id: race
+        shell: python
+        run: |
+          import hashlib,json,os,pathlib,re,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          sys.stderr.reconfigure(encoding="utf-8")
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          hook=tmp/"wdx-cr001-consolidated.cjs"
+          evidence=tmp/"wdx-cr001-consolidated.json"
+          assert not evidence.exists()
+          hook.write_text("const fs=require(\"node:fs\"),path=require(\"node:path\"),assert=require(\"node:assert/strict\"),{spawnSync}=require(\"node:child_process\");\nconst open=fs.openSync,close=fs.closeSync,target=path.resolve(\"dist/core/validate.js\"),normalize=p=>process.platform===\"win32\"?path.resolve(p).toLowerCase():path.resolve(p);\nlet count=0;\nfs.openSync=function(file,flags,...rest){\n const match=typeof file===\"string\"&&normalize(file)===normalize(target)&&flags===\"w\";\n if(!match)return open.call(fs,file,flags,...rest);\n assert.equal(++count,1,\"unexpected repeated target truncation\");\n const fd=open.call(fs,file,flags,...rest);\n try{\n   const size=fs.fstatSync(fd).size;assert.equal(size,0,\"compiler did not actually truncate target\");\n   const result=spawnSync(process.execPath,[\"--input-type=module\",\"-e\",\"import {validateShape} from './dist/core/validate.js'; if(typeof validateShape!=='function')process.exit(9)\"],{cwd:process.cwd(),encoding:\"utf8\",timeout:10000,maxBuffer:1024*1024});\n   const record={operation:\"openSync:w\",size,status:result.status,signal:result.signal??null,error:result.error?.code??null,stdout:result.stdout??\"\",stderr:result.stderr??\"\"};\n   fs.writeFileSync(process.env.WDX_CR_RACE_EVIDENCE,JSON.stringify(record),\"utf8\");\n   assert.equal(record.error,null);assert.equal(record.signal,null);assert.equal(record.status,1);\n   assert.match(record.stderr,/does not provide an export named ['\"]validateShape['\"]/);\n   return fd;\n }catch(e){close.call(fs,fd);throw e;}\n};\n",encoding="utf-8")
+          target=pathlib.Path("dist/core/validate.js")
+          digest=lambda:hashlib.sha256(target.read_bytes()).hexdigest()
+          original=digest()
+          probe=["node","--input-type=module","-e","import {validateShape} from './dist/core/validate.js'; if(typeof validateShape!=='function')process.exit(9)"]
+          subprocess.run(probe,check=True,timeout=20)
+          env={**os.environ,"WDX_CR_RACE_EVIDENCE":str(evidence)}
+          p=subprocess.run(["node","--require",str(hook),"node_modules/typescript/bin/tsc","-p","tsconfig.json"],capture_output=True,encoding="utf-8",env=env,timeout=120)
+          print(p.stdout,flush=True)
+          print(p.stderr,file=sys.stderr,flush=True)
+          assert evidence.is_file(),"compiler truncation was not observed"
+          data=json.loads(evidence.read_text(encoding="utf-8"))
+          print("WDX_CR001_OBSERVED "+json.dumps(data),flush=True)
+          assert p.returncode==0 and data["operation"]=="openSync:w" and data["size"]==0
+          assert data["status"]==1 and data["signal"] is None and data["error"] is None
+          assert re.search(r"does not provide an export named ['\"]validateShape['\"]",data["stderr"])
+          subprocess.run(probe,check=True,timeout=20)
+          assert digest()==original
+          print("WDX_CR001_RACE_CONFIRMED "+json.dumps({"before":original,"after":digest(),"before_import":"PASS","during_import":"FAIL","after_import":"PASS","compiler_exit":p.returncode}),flush=True)
+      - name: All exact RED witnesses and inherited tests
+        id: red
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        shell: python
+        run: |
+          import json,re,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          sys.stderr.reconfigure(encoding="utf-8")
+          paths=["tests/unit/schema.test.mjs","tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"]
+          p=subprocess.run(["node","--test","--test-concurrency=1","--test-reporter=tap",*paths],capture_output=True,encoding="utf-8",timeout=420)
+          print(p.stdout,flush=True)
+          print(p.stderr,file=sys.stderr,flush=True)
+          expected=json.loads("{\"CR-002-001\":{\"serial\":false},\"CR-002-002\":{\"distinct\":\"PASS:semantic:\",\"same\":\"PASS:semantic:\"},\"CR-002-003\":{\"earlier\":\"PASS:semantic:\",\"tie\":\"PASS:semantic:\",\"omitted\":\"PASS:semantic:\",\"future\":\"PASS:semantic:\",\"sameEarlier\":\"PASS:semantic:\",\"sameLater\":\"PASS:semantic:\"},\"CR-002-004\":{\"inventory\":\"PASS\",\"long\":\"BLOCKED:registration:scope_identity_history\",\"next\":null,\"ordinary\":{\"result\":\"PASS:registration:\",\"calls\":1,\"next\":true},\"boundary\":{\"result\":\"BLOCKED:registration:scope_identity_history\",\"calls\":0,\"next\":null},\"oversized\":{\"result\":\"BLOCKED:registration:scope_identity_history\",\"calls\":0,\"next\":null},\"overflow\":{\"result\":\"BLOCKED:registration:scope_identity_history\",\"calls\":0,\"next\":null},\"missing\":\"BLOCKED:registration:scope_identity_history_incomplete\"},\"CR-002-005\":{\"shape\":\"FAIL:shape:shape_invalid\",\"stored\":\"FAIL:semantic:shape_invalid\",\"preserved\":null,\"invalid\":\"FAIL:semantic:shape_invalid\",\"early\":\"FAIL:semantic:shape_invalid\",\"uppercase\":\"PASS:semantic:\",\"registration\":\"BLOCKED:registration:unavailable_time\",\"normalized\":null},\"CR-002-006\":{\"private\":\"FAIL:registration:shape_snapshot\",\"normalized\":null,\"canonical\":null,\"duplicate\":\"FAIL:registration:shape_snapshot\",\"malformed\":\"FAIL:registration:shape_snapshot\",\"tooLong\":\"FAIL:registration:shape_snapshot\",\"ordinary\":\"PASS:registration:\",\"ordinaryTag\":\"en-US\"},\"CR-002-007\":{\"valid\":\"PASS:digest:\",\"exact\":true,\"unchanged\":true,\"missing\":\"TypeError:nullishObject:0\",\"nullPayload\":\"TypeError:nullishObject:0\",\"arrayRoot\":\"TypeError:nullishObject:0\",\"nullRoot\":\"TypeError:nullRoot:0\",\"arrayPayload\":\"PASS:digest::1\",\"numberPayload\":\"PASS:digest::1\"}}")
+          names=["WP01 exact locked build inputs","WP01 trusted standalone pilot, strict data and repeatable bytes","WP01 dependency notices retain approved base scope","WP02 18 schemas compile and produce deterministic standalone ESM","WP02 all 18 synthetic records and required fields","WP02 all twenty domain groups and each stable leaf","WP02 claim states, typed refs, extensions and closed schemas","WP02 TypeScript discriminated contracts are generated and compile","CR-002-001 shared generated modules are tested serially","WP03 valid JSON grammar and fatal UTF-8","WP03 decoded duplicates, dangerous keys and invalid Unicode","WP03 safe integers, finite numeric representation and byte/depth limits","WP03 RFC 8785 accepted-subset canonical vectors and UTF-16 order","WP03 canonicalization rejects nondata, accessors, cycles and unsafe values","WP03 SHA-256 known vector, exact record digest and approval-link exclusion","CR-002-007 candidate digest fails closed for malformed payloads","WP04 strict structural validation and version dispatch","WP04 verified immutable inventory, duplicate equality and exact digest","WP04 exact typed references, revision and collection scope","WP04 pinned dependency cycle blocked, ordinary relationship cycle allowed","WP04 calendar, language, unit, canon and source validation","WP04 required extension blocked, optional opaque data inert, safe diagnostics","WP04 resource bounds before parse/hash and unavailable adapter","CR-002-002 derivatives require distinct asset identity","CR-002-003 DNA basis precedes consuming revision","CR-002-005 lowercase RFC3339 input keeps exact stored bytes","WP05 minimum original draft, identity, source and nonmutation","WP05 species draft, names, symbols and exact pinned history","WP05 imported and interpretation provenance, uncertainty and duplicate advisory","WP05 explicitly underage or conflicting evidence blocks before allocation","WP05 prior identity history, display allocation and scope fail closed","WP05 completeness denominator and missing-field suggestions","WP05 reject unknown input, unresolved refs and required extension","CR-002-004 registration accepts exact long historical display IDs","CR-002-006 private-use BCP47 tags normalize without merging duplicates"]
+          rows=re.findall(r"^(ok|not ok) (\d+) - ([^\r\n]+)$",p.stdout,re.M)
+          assert len(rows)==len(names)==35 and len(set(n for _,_,n in rows))==35
+          assert set(n for _,_,n in rows)==set(names),rows
+          assert all((outcome=="not ok")==n.startswith("CR-002-") for outcome,_,n in rows)
+          observed={}
+          for line in p.stdout.splitlines():
+              if line.startswith("# WDX_CR_WITNESS "):
+                  item=json.loads(line.removeprefix("# WDX_CR_WITNESS "))
+                  assert item["id"] not in observed
+                  observed[item["id"]]=item["cases"]
+          print("WDX_CR_RED_OBSERVED "+json.dumps(observed,sort_keys=True),flush=True)
+          assert observed==expected,{"expected":expected,"observed":observed}
+          assert p.returncode==1
+          for key,value in {"tests":35,"pass":28,"fail":7,"skipped":0,"cancelled":0,"todo":0}.items():
+              assert re.search(r"^# "+key+" "+str(value)+r"$",p.stdout,re.M),key
+          print("WDX_CR_RED_CONFIRMED "+",".join(sorted(observed)),flush=True)
+      - name: Final exact read-only evidence gate
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        shell: python
+        env:
+          RACE_RESULT: ${{ steps.race.outcome }}
+          RED_RESULT: ${{ steps.red.outcome }}
+        run: |
+          import os,subprocess
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()=="7ac0054269890e07948e9371c497f70d63dba962"
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],timeout=30)
+          assert os.environ["RACE_RESULT"]=="success" and os.environ["RED_RESULT"]=="success"
+          print("WDX_RED_GATE PASS",flush=True)
