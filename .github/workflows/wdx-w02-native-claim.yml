@@ -1,0 +1,49 @@
+name: WDX W02 native VIB claim
+on:
+  push:
+    branches: [verify/wdx-w02-native-claim-3]
+permissions: {}
+jobs:
+  claim:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 07baed5b0ad8b0faa8af942de5e6ce371e1c6a3a
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native exact version claim
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os,sys,json,pathlib,hashlib,subprocess
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import session,install
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="07baed5b0ad8b0faa8af942de5e6ce371e1c6a3a"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          st=session.load(api,"vixttha/WaifuDex-Agent-Template","07baed5b0ad8b0faa8af942de5e6ce371e1c6a3a")
+          assert st["product_sha"]=="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa" and len(st["ledger"]["issues"])==1 and st["ledger"]["issues"][0]["state"]=="integrated" and st["handoff"]["active"] is None
+          args=json.loads("[\"--target\",\"vixttha/WaifuDex-Agent-Template\",\"--expected-sha\",\"07baed5b0ad8b0faa8af942de5e6ce371e1c6a3a\",\"claim\",\"3\",\"--acceptance\",\"Assign a permanent non-recycled identity throughout a character lifecycle.\",\"--acceptance\",\"Retain multiple names, aliases and nicknames.\",\"--acceptance\",\"Represent explicit adult age and fictional species; keep unknowns distinct.\",\"--acceptance\",\"Represent alternate-universe identity relationships without silently merging identities; identity policy remains a design choice.\",\"--acceptance\",\"Support identifying symbols, signatures or emblems.\",\"--acceptance\",\"Allow an identity to exist before visual design is complete.\",\"--acceptance\",\"Represent major fictional lifetime changes without erasing prior states.\",\"--acceptance\",\"Flag potential duplicate identities before registration; do not automatically merge.\",\"--acceptance\",\"Define and validate registration-required metadata; exact mandatory field set requires separate approval.\",\"--acceptance\",\"Distinguish confirmed, proposed, unknown and not-applicable fields.\",\"--acceptance\",\"Support custom user-defined fields without corrupting standard fields.\",\"--acceptance\",\"Maintain artwork metadata independently of character metadata.\",\"--acceptance\",\"Associate metadata with supporting references or evidence.\",\"--acceptance\",\"Support units of measure and multilingual metadata.\",\"--acceptance\",\"Suggest missing values without automatically accepting them.\",\"--acceptance\",\"Expose measurable metadata completeness with a documented denominator.\",\"--acceptance\",\"Distinguish original characters, imported fictional characters and derivative interpretations.\",\"--acceptance\",\"Retain source universe and original character identity.\",\"--acceptance\",\"Keep official canon distinct from owner interpretations.\",\"--acceptance\",\"Represent multiple official adaptations and designs.\",\"--acceptance\",\"Research canonical details from authorized sources when requested, preserving uncertainty and source references.\",\"--acceptance\",\"Record attribution, provenance and known intellectual-property information without asserting rights not verified.\",\"--acceptance\",\"Keep interpretation-specific design histories.\",\"--acceptance\",\"Support crossover relationships without rewriting original canon.\",\"--acceptance\",\"All 18 record schemas compile strictly using local 2020-12 refs, envelope and matching TypeScript discriminated types; each positive and negative fixture exercised.\",\"--acceptance\",\"All 20 domain groups and stable leaf registry keys are represented; incorrect claim value types, forbidden fields and invalid pointers fail.\",\"--acceptance\",\"Strict byte ingestion rejects invalid UTF-8/BOM, duplicate decoded keys, lone surrogate, unsafe integers/nonfinite numbers, excessive nesting, oversized strings and prototype keys before structural validation.\",\"--acceptance\",\"RFC 8785 canonical JSON bytes and SHA-256 are deterministic and tested against published vectors; no normalization or self-hash.\",\"--acceptance\",\"Structural validation is nonmutating, closed, no coercion/default/network/eval on input; standalone validators generated only from trusted schemas.\",\"--acceptance\",\"Typed inventory validates exact version/type/digest, same-key conflict, display ID collision and missing required refs; dependency cycle checks exclude ordinary relationship cycles.\",\"--acceptance\",\"Draft registration returns candidate data only, never writes canonical state or grants authority; supplied current collection/source refs validated; manifest remains future W03 authority.\",\"--acceptance\",\"Unknown versions/extensions and bounds fail closed; optional opaque extensions remain inert; redacted deterministic validation result reports actual phase.\",\"--acceptance\",\"All 25 inherited W01 tests retained in meaning and execution, exact historical baseline tree validated separately and current scope/version tested independently; actual Ubuntu and Windows logs prove both suites.\",\"--acceptance\",\"Dependencies, licenses, lockfile integrity, offline generated validator reproducibility and public synthetic-only paths checked on both ordinary hosted OS; no private fixtures or runtime network.\",\"--note\",\"Owner authorized WDX-UCR-002 R1 through WP06, exact plan b52a62ef1f83183ba3a67d714cf45cbef1461474; scoped delivery and dependency pilot approved. No staging or integration.\",\"--owner-approved\"]")
+          criteria=[args[k+1] for k,a in enumerate(args) if a=="--acceptance"]
+          ledger,handoff=session.claim(api,st,3,criteria,args[args.index("--note")+1])
+          assert len(ledger["issues"])==2 and ledger["issues"][0]==st["ledger"]["issues"][0]
+          assert ledger["issues"][1]["version"]=="v0.0.0.2" and handoff["active"]["issue"]==3 and handoff["active"]["phase"]=="Worker"
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          after=session.load(api,"vixttha/WaifuDex-Agent-Template")
+          assert after["ledger"]==ledger and after["handoff"]==handoff
+          print("WDX_W02_NATIVE_CLAIM "+json.dumps({"installed_sha":after["ref"],"version":ledger["issues"][1]["version"],"phase":handoff["active"]["phase"],"criteria":len(criteria)}),flush=True)
