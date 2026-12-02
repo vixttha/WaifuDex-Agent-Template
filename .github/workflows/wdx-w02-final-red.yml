@@ -1,7 +1,7 @@
 name: WDX W02 FINAL-001 deterministic RED
 on:
   push:
-    branches: [verify/wdx-w02-final-red-3]
+    branches: [verify/wdx-w02-final-red-encoding-3]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 1deb8e54eecef0cf302d1037df4f9be40c17c81d
+          ref: 5eb5c31c1f18bab5ebab093e34ef09d049ecc2d7
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
@@ -35,9 +35,10 @@ jobs:
           import hashlib,json,os,subprocess
           def git(*args):
               return subprocess.check_output(["git",*args],timeout=30)
-          assert git("rev-parse","HEAD").decode().strip()=="1deb8e54eecef0cf302d1037df4f9be40c17c81d"
-          assert git("rev-parse","HEAD^{tree}").decode().strip()=="9fb13fa124b7b3ce2d7bdbce6125cf33d4f7630b"
-          assert git("rev-parse","HEAD^").decode().strip()=="91259a7310e7a00463cd654e24d518b1e4173e9c"
+          assert git("rev-parse","HEAD").decode().strip()=="5eb5c31c1f18bab5ebab093e34ef09d049ecc2d7"
+          assert git("rev-parse","HEAD^{tree}").decode().strip()=="d618a200b2dc165882247ce6a356913ea02d3f73"
+          assert git("rev-parse","HEAD^").decode().strip()=="1deb8e54eecef0cf302d1037df4f9be40c17c81d"
+          assert git("rev-parse","HEAD^^").decode().strip()=="91259a7310e7a00463cd654e24d518b1e4173e9c"
           paths=set(["tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"])
           assert set(git("diff","--name-status","91259a7310e7a00463cd654e24d518b1e4173e9c","HEAD").decode().splitlines())=={"M\t"+p for p in paths}
           for path in paths:
@@ -47,7 +48,7 @@ jobs:
           assert hashlib.sha256(git("show","HEAD:package-lock.json")).hexdigest()=="72f1db1ae29cb362bd26856822acef416b9691a734fb468907d3f9c29fb52f1f"
           assert json.loads(git("show","HEAD:tests/fixtures/synthetic/ucms-records.json"))["synthetic_only"] is True
           assert not git("status","--porcelain","--untracked-files=all")
-          print("WDX_FINAL_BINDING "+json.dumps({"checkout":"1deb8e54eecef0cf302d1037df4f9be40c17c81d","tree":"9fb13fa124b7b3ce2d7bdbce6125cf33d4f7630b","parent":"91259a7310e7a00463cd654e24d518b1e4173e9c","runner":os.environ["RUNNER_OS"],"run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"]}),flush=True)
+          print("WDX_FINAL_BINDING "+json.dumps({"checkout":"5eb5c31c1f18bab5ebab093e34ef09d049ecc2d7","tree":"d618a200b2dc165882247ce6a356913ea02d3f73","parent":"91259a7310e7a00463cd654e24d518b1e4173e9c","runner":os.environ["RUNNER_OS"],"run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"]}),flush=True)
       - name: Locked RED build
         shell: bash
         run: |
@@ -66,7 +67,7 @@ jobs:
           p=subprocess.run(["node","--test","--test-concurrency=1","--test-reporter=tap",*["tests/unit/schema.test.mjs","tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"]],capture_output=True,encoding="utf-8",timeout=600)
           print(p.stdout,flush=True)
           print(p.stderr,file=sys.stderr,flush=True)
-          expected=json.loads("{\"FINAL-T02\":{\"oversized\":\"PASS:parse:\",\"shared\":\"PASS:parse:\",\"accessor\":\"TypeError\",\"reads\":1,\"subview\":\"PASS:parse:\",\"wide\":\"FAIL:canonical:resource_record_bytes\",\"sorts\":1,\"ordinary\":\"{\\\"a\\\":1,\\\"b\\\":2}\"},\"FINAL-T03\":{\"ageArray\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"ageObject\":{\"result\":\"TypeError\",\"allocations\":0},\"extensionsNull\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"clockArray\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"clockThrow\":{\"result\":\"BLOCKED:registration:unavailable_allocator\",\"allocations\":0},\"allocatorThrow\":{\"result\":\"BLOCKED:registration:unavailable_allocator\",\"allocations\":0},\"valid\":{\"result\":\"PASS:registration:\",\"allocations\":1}},\"FINAL-T04\":{\"malformed\":\"PASS:registration:\",\"malformedAllocations\":1,\"predicate\":\"PASS:registration:\",\"opaque\":\"en-US\",\"localized\":\"en-US\",\"unchanged\":true,\"duplicate\":\"PASS:registration:\",\"provenance\":1},\"FINAL-T05\":{\"complete\":\"FAIL:completeness:timestamp_order,age_invalid\",\"missing\":\"FAIL:completeness:timestamp_order,age_invalid\",\"paths\":[\"/updated_at\",\"/payload/adult_age/value\"],\"same\":true,\"valid\":\"PASS\"},\"FINAL-T06\":{\"order\":1,\"tie\":0,\"padded\":2049,\"suffixCalls\":4,\"small\":{\"status\":\"FAIL\",\"count\":16,\"onlyMissing\":true,\"ordered\":true},\"large\":{\"status\":\"FAIL\",\"count\":32,\"onlyMissing\":true,\"ordered\":true}}}")
+          expected=json.loads("{\"FINAL-T02\":{\"oversized\":\"PASS:parse:\",\"shared\":\"PASS:parse:\",\"accessor\":\"TypeError\",\"reads\":1,\"subview\":\"PASS:parse:\",\"wide\":\"FAIL:canonical:resource_record_bytes\",\"sorts\":1,\"ordinaryExact\":true},\"FINAL-T03\":{\"ageArray\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"ageObject\":{\"result\":\"TypeError\",\"allocations\":0},\"extensionsNull\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"clockArray\":{\"result\":\"PASS:registration:\",\"allocations\":1},\"clockThrow\":{\"result\":\"BLOCKED:registration:unavailable_allocator\",\"allocations\":0},\"allocatorThrow\":{\"result\":\"BLOCKED:registration:unavailable_allocator\",\"allocations\":0},\"valid\":{\"result\":\"PASS:registration:\",\"allocations\":1}},\"FINAL-T04\":{\"malformed\":\"PASS:registration:\",\"malformedAllocations\":1,\"predicate\":\"PASS:registration:\",\"opaque\":\"en-US\",\"localized\":\"en-US\",\"unchanged\":true,\"duplicate\":\"PASS:registration:\",\"provenance\":1},\"FINAL-T05\":{\"complete\":\"FAIL:completeness:timestamp_order,age_invalid\",\"missing\":\"FAIL:completeness:timestamp_order,age_invalid\",\"paths\":[\"/updated_at\",\"/payload/adult_age/value\"],\"same\":true,\"valid\":\"PASS\"},\"FINAL-T06\":{\"order\":1,\"tie\":0,\"padded\":2049,\"suffixCalls\":4,\"small\":{\"status\":\"FAIL\",\"count\":16,\"onlyMissing\":true,\"ordered\":true},\"large\":{\"status\":\"FAIL\",\"count\":32,\"onlyMissing\":true,\"ordered\":true}}}")
           names=["WP01 exact locked build inputs","WP01 trusted standalone pilot, strict data and repeatable bytes","WP01 dependency notices retain approved base scope","WP02 18 schemas compile and produce deterministic standalone ESM","WP02 all 18 synthetic records and required fields","WP02 all twenty domain groups and each stable leaf","WP02 claim states, typed refs, extensions and closed schemas","WP02 TypeScript discriminated contracts are generated and compile","CR-002-001 shared generated modules are tested serially","WP03 valid JSON grammar and fatal UTF-8","WP03 decoded duplicates, dangerous keys and invalid Unicode","WP03 safe integers, finite numeric representation and byte/depth limits","WP03 RFC 8785 accepted-subset canonical vectors and UTF-16 order","WP03 canonicalization rejects nondata, accessors, cycles and unsafe values","WP03 SHA-256 known vector, exact record digest and approval-link exclusion","CR-002-007 candidate digest fails closed for malformed payloads","FINAL-T02 intrinsic parser admission and canonical property preflight","WP04 strict structural validation and version dispatch","WP04 verified immutable inventory, duplicate equality and exact digest","WP04 exact typed references, revision and collection scope","WP04 pinned dependency cycle blocked, ordinary relationship cycle allowed","WP04 calendar, language, unit, canon and source validation","WP04 required extension blocked, optional opaque data inert, safe diagnostics","WP04 resource bounds before parse/hash and unavailable adapter","CR-002-002 derivatives require distinct asset identity","CR-002-003 DNA basis precedes consuming revision","CR-002-005 lowercase RFC3339 input keeps exact stored bytes","ARC-T01 stable admitted inventory membership pin metadata and bytes","ARC-T02 stable validation context registry adapter and buffer ownership","CR-002-011 intrinsic byte admission before snapshot allocation","FINAL-T06 fractional chronology and bounded diagnostic growth","WP05 minimum original draft, identity, source and nonmutation","WP05 species draft, names, symbols and exact pinned history","WP05 imported and interpretation provenance, uncertainty and duplicate advisory","WP05 explicitly underage or conflicting evidence blocks before allocation","WP05 prior identity history, display allocation and scope fail closed","WP05 completeness denominator and missing-field suggestions","WP05 reject unknown input, unresolved refs and required extension","CR-002-004 registration accepts exact long historical display IDs","CR-002-006 private-use BCP47 tags normalize without merging duplicates","ARC-T03 stable registration context across callbacks and hashing","ARC-T04 auxiliary limits and combined inventory admission","ARC-T05 exact normalized duplicate semantics without composite ambiguity","ARC-T06 deterministic bounded duplicate work and exact source pins","FINAL-T03 strict registration types and adapter failure boundaries","FINAL-T04 reject malformed source duplicates and preserve opaque predicates","FINAL-T05 completeness returns deterministic semantic diagnostics"]
           rows=re.findall(r"^(ok|not ok) (\d+) - ([^\r\n]+)$",p.stdout,re.M)
           observed={}
@@ -83,6 +84,6 @@ jobs:
           assert p.returncode==1
           for key,value in {"tests":47,"pass":42,"fail":5,"skipped":0,"cancelled":0,"todo":0}.items():
               assert re.search(r"^# "+key+" "+str(value)+r"$",p.stdout,re.M),key
-          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()=="1deb8e54eecef0cf302d1037df4f9be40c17c81d"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()=="5eb5c31c1f18bab5ebab093e34ef09d049ecc2d7"
           assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],timeout=30)
           print("WDX_FINAL_RED_GATE PASS "+",".join(sorted(observed)),flush=True)
