@@ -3,7 +3,7 @@ import * as validators from "../../dist/validators.mjs";
 import type {RecordEnvelope,RecordType,Json,Result,Issue,HashAdapter} from "./types.js";
 import {parseRecord,MAX_RECORD_BYTES,validText,inspectByteView,type ByteView} from "./parse.js";
 import {canonicalBytes,digestRecord} from "./canonical.js";
-import {object,issue,ordered,keyOf,collectLinks,dependencyCycle,semanticFields,compareTime,UUID_PATTERN,DIGEST_PATTERN,type VerifiedRecord} from "./references.js";
+import {object,issue,ordered,keyOf,collectLinks,dependencyCycle,semanticFields,timestamp,compareParsedTime,UUID_PATTERN,DIGEST_PATTERN,type VerifiedRecord} from "./references.js";
 export const MAX_RECORD_VERSIONS=5000;
 export const MAX_INVENTORY_BYTES=128*1024*1024;
 // Internal auxiliary admission policy; the public index is unchanged.
@@ -132,6 +132,24 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
  }
  if(errors.length)return {status:blocked?"BLOCKED":"FAIL",phase:"semantic",issues:ordered(errors),schema_version:"1.0.0",profile:"wdx-ucms-w02"};
  if(byId.get(collection_id)!=="collection")add("scope_collection_missing","/collection_id");
+ // Resolve chronology once per admitted revision, then use integer ranks per edge.
+ // Equal instants (including offsets, leap seconds and zero-padded fractions) share a rank.
+ const chronology:{key:string;time:NonNullable<ReturnType<typeof timestamp>>}[]=[];
+ for(const [key,row] of byKey){
+   const rec=row.entry.record;
+   if(rec.record_type!=="character_revision")continue;
+   const time=timestamp(rec.created_at);
+   if(!time){add("timestamp_invalid",row.path+"/created_at");continue}
+   chronology.push({key,time});
+ }
+ if(errors.length)return {status:"FAIL",phase:"semantic",issues:ordered(errors),schema_version:"1.0.0",profile:"wdx-ucms-w02"};
+ chronology.sort((a,b)=>compareParsedTime(a.time,b.time));
+ const createdRank=new Map<string,number>();
+ let rank=0,previous:NonNullable<ReturnType<typeof timestamp>>|undefined;
+ for(const {key,time} of chronology){
+   if(previous&&compareParsedTime(previous,time)!==0)rank++;
+   createdRank.set(key,rank);previous=time;
+ }
  const edges=new Map<string,Set<string>>();
  for(const [key,row] of byKey){
    const rec=row.entry.record,path=row.path;
@@ -149,7 +167,7 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
      if(t.record_type==="character_revision"&&["parent_refs","restored_from","basis_revision","base_revision","active_draft_refs"].includes(link.field)){
        const owner=rec.record_type==="character"?rec.id:"character_id" in rec.payload?rec.payload.character_id:undefined;
        if(owner!==undefined&&owner!==t.payload.character_id)add("scope_revision_character",path+link.path);
-       if(rec.record_type==="character_revision"&&["parent_refs","restored_from"].includes(link.field)&&(rec.id===t.id&&t.revision>=rec.revision||compareTime(t.created_at,rec.created_at)===1))add("revision_parent_order",path+link.path);
+       if(rec.record_type==="character_revision"&&["parent_refs","restored_from"].includes(link.field)&&(rec.id===t.id&&t.revision>=rec.revision||createdRank.get(targetKey)!>createdRank.get(key)!))add("revision_parent_order",path+link.path);
      }
      if(t.record_type==="character_dna"&&"character_id" in rec.payload&&rec.payload.character_id!==t.payload.character_id)add("scope_dna_character",path+link.path);
      if(rec.record_type==="character_revision"&&t.record_type==="character_dna"&&link.field==="dna_ref"&&t.payload.basis_revision){
@@ -157,7 +175,7 @@ export async function validateInventory(entries:readonly PinnedRecord[],context:
        // Other link diagnostics handle missing, wrong-type and wrong-digest bases.
        if(basis?.record.record_type==="character_revision"&&basis.sha256===basisRef.sha256){
          const prior=basis.record;
-         if(compareTime(prior.created_at,rec.created_at)===1||(prior.id===rec.id&&prior.revision>=rec.revision))add("dna_basis_order",path+link.path);
+         if(createdRank.get(keyOf(prior.id,prior.revision))!>createdRank.get(key)!||(prior.id===rec.id&&prior.revision>=rec.revision))add("dna_basis_order",path+link.path);
        }
      }
    }

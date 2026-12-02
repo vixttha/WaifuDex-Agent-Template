@@ -75,6 +75,10 @@ export function timestamp(value:string):Time|undefined{
 }
 export function compareTime(a:string,b:string):number|undefined{
   const x=timestamp(a),y=timestamp(b);if(!x||!y)return;
+  return compareParsedTime(x,y);
+}
+// Internal comparator used for precomputed revision chronology ranks.
+export function compareParsedTime(x:Time,y:Time):number{
   if(x.second!==y.second)return x.second<y.second?-1:1;
   if(x.leap!==y.leap)return x.leap-y.leap;
   // Trailing zeros were removed; lexicographic order then equals zero-padded order.
