@@ -118,7 +118,7 @@ test("FINAL-T02 intrinsic parser admission and canonical property preflight",asy
  let sorts=0;const original=Array.prototype.sort;let wideResult;
  try{Array.prototype.sort=function(...args){if(this.length===53000&&this[0]==="k0")sorts++;return original.apply(this,args)};wideResult=crResult(canonicalBytes(wide))}
  finally{Array.prototype.sort=original}
- const cases={oversized:observe(large),shared:observe(shared),accessor:observe(accessor),reads,subview:observe(sub),wide:wideResult,sorts,ordinary:dec.decode(pass(canonicalBytes({b:2,a:1})))};
+ const cases={oversized:observe(large),shared:observe(shared),accessor:observe(accessor),reads,subview:observe(sub),wide:wideResult,sorts,ordinaryExact:dec.decode(pass(canonicalBytes({b:2,a:1})))==='{"a":1,"b":2}'};
  console.log("WDX_FINAL_WITNESS "+JSON.stringify({id:"FINAL-T02",cases}));
- assert.deepEqual(cases,{oversized:"FAIL:parse:resource_record_bytes",shared:"FAIL:parse:parse_input",accessor:"PASS:parse:",reads:0,subview:"PASS:parse:",wide:"FAIL:canonical:resource_record_bytes",sorts:0,ordinary:'{"a":1,"b":2}'});
+ assert.deepEqual(cases,{oversized:"FAIL:parse:resource_record_bytes",shared:"FAIL:parse:parse_input",accessor:"PASS:parse:",reads:0,subview:"PASS:parse:",wide:"FAIL:canonical:resource_record_bytes",sorts:0,ordinaryExact:true});
 });
