@@ -1,0 +1,80 @@
+name: WDX W02 FINAL-001 deterministic RED
+on:
+  push:
+    branches: [verify/wdx-w02-final-time-red-3]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1ea3c351db7697d14d2b8a3ff56f485f81ce2afe
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Exact FINAL RED ancestry and immutable scope
+        shell: python
+        run: |
+          import hashlib,json,os,subprocess
+          def git(*args):
+              return subprocess.check_output(["git",*args],timeout=30)
+          assert git("rev-parse","HEAD").decode().strip()=="1ea3c351db7697d14d2b8a3ff56f485f81ce2afe"
+          assert git("rev-parse","HEAD^{tree}").decode().strip()=="6322f64b1307effb7c1ca175acc702f072ad8d28"
+          assert git("rev-parse","HEAD^").decode().strip()=="9438904a54e69c3abf2e3b1c460a341a41a90bf4"
+          paths={"tests/unit/semantic.test.mjs"}
+          assert set(git("diff","--name-status","9438904a54e69c3abf2e3b1c460a341a41a90bf4","HEAD").decode().splitlines())=={"M\t"+p for p in paths}
+          for path in paths:
+              assert git("show","HEAD:"+path).startswith(git("show","9438904a54e69c3abf2e3b1c460a341a41a90bf4:"+path).rstrip()[:-3]),path
+          for path in ["package-lock.json","package.json","tests/fixtures/synthetic/ucms-records.json","tests/test_foundation.py","tests/unit/schema.test.mjs"]:
+              assert git("show","HEAD:"+path)==git("show","9438904a54e69c3abf2e3b1c460a341a41a90bf4:"+path),path
+          assert hashlib.sha256(git("show","HEAD:package-lock.json")).hexdigest()=="72f1db1ae29cb362bd26856822acef416b9691a734fb468907d3f9c29fb52f1f"
+          assert json.loads(git("show","HEAD:tests/fixtures/synthetic/ucms-records.json"))["synthetic_only"] is True
+          assert not git("status","--porcelain","--untracked-files=all")
+          print("WDX_FINAL_BINDING "+json.dumps({"checkout":"1ea3c351db7697d14d2b8a3ff56f485f81ce2afe","tree":"6322f64b1307effb7c1ca175acc702f072ad8d28","parent":"9438904a54e69c3abf2e3b1c460a341a41a90bf4","runner":os.environ["RUNNER_OS"],"run":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"]}),flush=True)
+      - name: Locked RED build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = 'v24.23.0'
+          test "$(npm --version)" = '11.21.3'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code
+      - name: Exact chronology cost RED witness
+        shell: python
+        run: |
+          import json,re,subprocess,sys
+          sys.stdout.reconfigure(encoding="utf-8")
+          sys.stderr.reconfigure(encoding="utf-8")
+          p=subprocess.run(["node","--test","--test-concurrency=1","--test-reporter=tap","tests/unit/schema.test.mjs","tests/unit/parse.test.mjs","tests/unit/semantic.test.mjs","tests/unit/registration.test.mjs"],capture_output=True,encoding="utf-8",timeout=600)
+          print(p.stdout,flush=True)
+          print(p.stderr,file=sys.stderr,flush=True)
+          rows=re.findall(r"^(ok|not ok) (\d+) - ([^\r\n]+)$",p.stdout,re.M)
+          witnesses=[json.loads(l.removeprefix("# WDX_FINAL_TIME_WITNESS ")) for l in p.stdout.splitlines() if l.startswith("# WDX_FINAL_TIME_WITNESS ")]
+          print("WDX_FINAL_TIME_RED_OBSERVED "+json.dumps(witnesses),flush=True)
+          assert len(rows)==47 and len(set(n for _,_,n in rows))==47
+          assert [n for o,_,n in rows if o=="not ok"]==["FINAL-T06 fractional chronology and bounded diagnostic growth"]
+          assert witnesses==[{"one":"PASS:semantic:","many":"PASS:semantic:","extraParses":62}],witnesses
+          assert p.returncode==1
+          for key,value in {"tests":47,"pass":46,"fail":1,"skipped":0,"cancelled":0,"todo":0}.items():
+              assert re.search(r"^# "+key+" "+str(value)+r"$",p.stdout,re.M),key
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()=="1ea3c351db7697d14d2b8a3ff56f485f81ce2afe"
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],timeout=30)
+          print("WDX_FINAL_TIME_RED_GATE PASS",flush=True)
