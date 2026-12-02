@@ -240,4 +240,24 @@ test("FINAL-T06 fractional chronology and bounded diagnostic growth",async()=>{
  const cases={order,tie,padded,suffixCalls,small:await diagnose(16),large:await diagnose(32)};
  console.log("WDX_FINAL_WITNESS "+JSON.stringify({id:"FINAL-T06",cases}));
  assert.deepEqual(cases,{order:1,tie:0,padded:0,suffixCalls:0,small:{status:"FAIL",count:16,onlyMissing:true,ordered:true},large:{status:"FAIL",count:32,onlyMissing:true,ordered:true}});
+
+ // Same five-record inventory and dates; only the number of exact parent links changes.
+ const chrono=async count=>{
+   const x=await inventory(c),parent=sample("character_revision");
+   parent.id=uuid(81);parent.payload.character_id=x.chr.id;parent.payload.parent_refs=[];
+   parent.created_at=parent.updated_at="2026-01-01T00:00:00."+"1"+"0".repeat(4096)+"1Z";
+   const pp=await pin(c,parent),child=structuredClone(parent);
+   child.id=uuid(82);child.display_id="WDX-REV-000002";
+   child.created_at=child.updated_at="2026-01-01T00:00:00."+"1"+"0".repeat(4096)+"2Z";
+   child.payload.parent_refs=Array(count).fill(ref(pp));
+   const cp=await pin(c,child),original=Date.prototype.setUTCFullYear;let parses=0,result;
+   try{Date.prototype.setUTCFullYear=function(...args){parses++;return original.apply(this,args)};
+     result=await c.validateInventory([...x.pins,pp,cp],x.context);
+   }finally{Date.prototype.setUTCFullYear=original}
+   return {result:crResult(result),parses};
+ };
+ const one=await chrono(1),many=await chrono(32);
+ const chronology={one:one.result,many:many.result,extraParses:many.parses-one.parses};
+ console.log("WDX_FINAL_TIME_WITNESS "+JSON.stringify(chronology));
+ assert.deepEqual(chronology,{one:"PASS:semantic:",many:"PASS:semantic:",extraParses:0},"per-edge chronology must not reparse timestamps");
 });
