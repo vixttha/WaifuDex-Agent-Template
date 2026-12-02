@@ -1,7 +1,7 @@
 name: WDX W02 seven findings RED reproduction
 on:
   push:
-    branches: [verify/wdx-w02-cr-red-3]
+    branches: [verify/wdx-w02-cr-red-depth-3]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ee8f08ce397ca24776a618ab0c81efbcce0b3281
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
