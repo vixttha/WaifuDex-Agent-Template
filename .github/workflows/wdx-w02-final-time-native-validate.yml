@@ -1,0 +1,63 @@
+name: WDX W02 FINAL chronology native Validate binding
+on:
+  push:
+    branches: [verify/wdx-w02-final-time-native-validate-3]
+permissions: {}
+jobs:
+  advance:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ef769778aead840e07d9655b32990562f45f02f7
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native Worker to Validate only
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import install,session
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="ef769778aead840e07d9655b32990562f45f02f7"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          state=session.load(api,target,"ef769778aead840e07d9655b32990562f45f02f7")
+          base="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          candidate="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5"
+          preview="9ae38a52217c47b68c74987ddfeaa6d8733e8784"
+          assert state["product_sha"]==base and state["handoff"]["active"]["issue"]==3
+          ledger=state["ledger"]
+          history=state["handoff"]["history"]
+          assert len(history)==6 and history[-1]["handoff"]["candidate_sha"]=="9438904a54e69c3abf2e3b1c460a341a41a90bf4"
+          assert len(ledger["issues"])==2 and ledger["issues"][0]["state"]=="integrated"
+          assert ledger["issues"][1]["state"]=="in_progress" and len(ledger["issues"][1]["acceptance"])==34
+          for phase,expected,extra in [
+              ("Worker","Validate",["--fix",candidate,"--candidate",candidate,"--pr","4"])
+          ]:
+              assert state["handoff"]["active"]["phase"]==phase
+              args=["--target",target,"--expected-sha",state["ref"],"advance","--issue","3","--note","FINAL-001 R1 chronology correction: RED 46932283111 and candidate GREEN 46932462949 both platforms; exact candidate 194/194, 47 groups; PR trigger missing after reopen; bind current preview only, no evidence claimed until successful pull_request run; no staging or integration. Next phase "+expected,*extra]
+              subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+              subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+              state=session.load(api,target)
+              active=state["handoff"]["active"]
+              assert state["ledger"]==ledger and state["handoff"]["history"]==history
+              assert active["phase"]==expected and active["candidate_sha"]==candidate and active["fix_sha"]==candidate and active["pull_request"]==4
+              assert active["integration_base_sha"]==base and active["integration_merge_sha"]==preview
+              print("WDX_W02_NATIVE_PHASE "+json.dumps({"phase":expected,"installed_sha":state["ref"],"active":active}),flush=True)
