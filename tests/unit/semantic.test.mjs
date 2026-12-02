@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {createHash} from "node:crypto";
+const fixtures=JSON.parse(fs.readFileSync("tests/fixtures/synthetic/ucms-records.json","utf8"));
+const hash=async bytes=>createHash("sha256").update(bytes).digest("hex");
+const sample=t=>structuredClone(fixtures.records.find(x=>x.record_type===t));
+const uuid=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
+async function core(){
+ assert.ok(fs.existsSync("dist/core/validate.js")&&fs.existsSync("dist/core/references.js"),"WP04 missing validation modules");
+ return {...await import("../../dist/core/validate.js"),...await import("../../dist/core/canonical.js")};
+}
+function pass(r){assert.equal(r.status,"PASS",JSON.stringify(r.issues));return r.value}
+function has(r,c,status="FAIL"){assert.equal(r.status,status,JSON.stringify(r.issues));assert.ok(r.issues.some(x=>x.code===c),JSON.stringify(r.issues))}
+async function pin(c,r,digest=hash){return {id:r.id,revision:r.revision,type:r.record_type,sha256:pass(await c.digestRecord(r,digest)),bytes:pass(c.canonicalBytes(r))}}
+function ref(p){return {id:p.id,revision:p.revision,type:p.type,sha256:p.sha256}}
+async function inventory(c,digest=hash){
+ const source=sample("source");source.id=uuid(1);const s=await pin(c,source,digest);
+ const col=sample("collection");col.id=uuid(2);col.payload.member_ids=[];
+ const cp=await pin(c,col,digest);
+ const chr=sample("character");chr.id=uuid(3);chr.provenance=[ref(s)];chr.payload.initial_provenance=ref(s);chr.payload.collection_id=col.id;chr.payload.adult_age={status:"unknown"};
+ const ch=await pin(c,chr,digest);
+ return {source,col,chr,pins:[s,cp,ch],context:{collection_id:col.id,sha256:digest}};
+}
+test("WP04 strict structural validation and version dispatch",async()=>{
+ const c=await core();const r=sample("character"),before=structuredClone(r);
+ assert.equal(pass(c.validateShape(r)).id,r.id);assert.deepEqual(r,before);
+ has(c.validateShape({...r,schema_version:"2.0.0"}),"compatibility_version","BLOCKED");
+ has(c.validateShape({...r,payload:{...r.payload,canonical_head:null}}),"shape_invalid");
+ let used=false;const malicious=Object.defineProperty({},"record_type",{enumerable:true,get(){used=true;return "character"}});
+ has(c.validateShape(malicious),"shape_nondata");assert.equal(used,false);
+});
+test("WP04 verified immutable inventory, duplicate equality and exact digest",async()=>{
+ const c=await core(),x=await inventory(c);
+ const valid=pass(await c.validateInventory([...x.pins,x.pins[0]],x.context));
+ assert.equal(valid.entries.length,3);assert.equal(c.isValidatedInventory(valid),true);assert.equal(c.isValidatedInventory({...valid}),false);
+ assert.equal(Object.isFrozen(valid),true);assert.equal(Object.isFrozen(valid.entries[0].record.payload),true);
+ assert.equal(x.chr.payload.adult_age.status,"unknown");
+ const bad=x.pins.map(p=>({...p}));bad[2].sha256="b".repeat(64);
+ has(await c.validateInventory(bad,x.context),"digest_mismatch");
+ const changed=structuredClone(x.chr);changed.payload.display_name="Different synthetic label";
+ has(await c.validateInventory([...x.pins,await pin(c,changed)],x.context),"conflict_record_version");
+ const alias=structuredClone(x.chr);alias.id=uuid(4);
+ has(await c.validateInventory([...x.pins,await pin(c,alias)],x.context),"identity_display_conflict");
+ const other=structuredClone(x.source);other.id=x.chr.id;other.revision=2;other.display_id="WDX-SRC-000002";
+ has(await c.validateInventory([...x.pins,await pin(c,other)],x.context),"identity_type_conflict");
+});
+test("WP04 exact typed references, revision and collection scope",async()=>{
+ const c=await core(),x=await inventory(c);
+ for(const [mutate,code] of [
+   [r=>{r.payload.initial_provenance.revision=2;r.provenance=[r.payload.initial_provenance]},"missing_ref"],
+   [r=>{r.payload.initial_provenance.sha256="b".repeat(64);r.provenance=[r.payload.initial_provenance]},"ref_digest_mismatch"],
+   [r=>{r.payload.initial_provenance.id=x.col.id;r.provenance=[r.payload.initial_provenance]},"ref_type_mismatch"],
+   [r=>{r.provenance=[]},"missing_initial_provenance"],
+   [r=>{r.payload.collection_id=uuid(99)},"scope_home_collection"]
+ ]){
+  const r=structuredClone(x.chr);mutate(r);
+  has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,r)],x.context),code);
+ }
+ const rev=sample("character_revision");rev.id=uuid(6);rev.payload.character_id=x.chr.id;rev.payload.parent_refs=[];
+ const p=await pin(c,rev);const child=structuredClone(rev);child.id=uuid(7);child.display_id="WDX-REV-000002";child.payload.character_id=uuid(99);child.payload.parent_refs=[ref(p)];
+ has(await c.validateInventory([...x.pins,p,await pin(c,child)],x.context),"scope_revision_character");
+});
+test("WP04 pinned dependency cycle blocked, ordinary relationship cycle allowed",async()=>{
+ const c=await core(),constant=async()=> "a".repeat(64),x=await inventory(c,constant);
+ const a=sample("character_revision");a.id=uuid(8);a.payload.character_id=x.chr.id;
+ const b=structuredClone(a);b.id=uuid(9);b.display_id="WDX-REV-000002";
+ a.payload.parent_refs=[{id:b.id,revision:1,type:"character_revision",sha256:"a".repeat(64)}];
+ b.payload.parent_refs=[{id:a.id,revision:1,type:"character_revision",sha256:"a".repeat(64)}];
+ has(await c.validateInventory([...x.pins,await pin(c,a,constant),await pin(c,b,constant)],x.context),"conflict_dependency_cycle");
+ const y=await inventory(c),other=structuredClone(y.chr);other.id=uuid(10);other.display_id="WDX-CHR-000002";
+ const r=sample("relationship");r.id=uuid(11);r.payload.from_character_id=y.chr.id;r.payload.to_character_id=other.id;
+ const reverse=structuredClone(r);reverse.id=uuid(12);reverse.display_id="WDX-REL-000002";reverse.payload.from_character_id=other.id;reverse.payload.to_character_id=y.chr.id;
+ assert.equal((await c.validateInventory([...y.pins,await pin(c,other),await pin(c,r),await pin(c,reverse)],y.context)).status,"PASS");
+ reverse.payload.to_character_id=other.id;has(await c.validateInventory([...y.pins,await pin(c,other),await pin(c,reverse)],y.context),"identity_self_link");
+});
+test("WP04 calendar, language, unit, canon and source validation",async()=>{
+ const c=await core(),x=await inventory(c);
+ const rev=sample("character_revision");rev.id=uuid(13);rev.payload.character_id=x.chr.id;
+ const check=async(mutate,code)=>{const r=structuredClone(rev);mutate(r);has(await c.validateInventory([...x.pins,await pin(c,r)],x.context),code)};
+ await check(r=>{r.updated_at="2026-02-30T00:00:00Z"},"timestamp_invalid");
+ await check(r=>{r.updated_at="2025-12-31T23:59:59Z"},"timestamp_order");
+ const basis=[{kind:"owner_statement",statement:"Synthetic"}];
+ await check(r=>{r.payload.snapshot={M01:{species:{status:"confirmed",basis,value:[{language:"en-US",value:"A"},{language:"en-us",value:"B"}]}}}},"language_invalid");
+ await check(r=>{r.payload.snapshot={M03:{height:{status:"confirmed",basis,value:{value:"1",unit:"example.unit"}}}}},"unit_unregistered");
+ const valid=structuredClone(rev);valid.payload.snapshot={M03:{height:{status:"confirmed",basis,value:{value:"1",unit:"example.unit"}}}};
+ assert.equal((await c.validateInventory([...x.pins,await pin(c,valid)],{...x.context,registered_units:["example.unit"]})).status,"PASS");
+ const imported=structuredClone(x.chr);imported.payload.origin={kind:"imported",scope:"unverified",source_refs:[]};
+ has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,imported)],x.context),"origin_identity_missing");
+ imported.payload.origin={kind:"imported",scope:"official_canon",source_refs:[],source_identity:{status:"confirmed",basis,value:[{language:"und",value:"Synthetic"}]}};
+ has(await c.validateInventory([...x.pins.slice(0,2),await pin(c,imported)],x.context),"origin_source_missing");
+});
+test("WP04 required extension blocked, optional opaque data inert, safe diagnostics",async()=>{
+ const c=await core(),x=await inventory(c),r=structuredClone(x.chr);
+ r.extensions={"example.opaque":{version:"1.0.0",required:false,data:{id:uuid(99),revision:1,type:"source",sha256:"f".repeat(64),prompt:"SYNTHETIC_PRIVATE_MARKER"}}};
+ const v=pass(await c.validateInventory([...x.pins.slice(0,2),await pin(c,r)],x.context));
+ assert.equal(v.entries[2].record.extensions["example.opaque"].data.prompt,"SYNTHETIC_PRIVATE_MARKER");
+ r.extensions["example.opaque"].required=true;
+ const bad=await c.validateInventory([...x.pins.slice(0,2),await pin(c,r)],x.context);
+ has(bad,"compatibility_required_extension","BLOCKED");assert.equal(JSON.stringify(bad).includes("SYNTHETIC_PRIVATE_MARKER"),false);
+ const stale=await c.validateInventory(x.pins,{...x.context,expected_context_digest:"a".repeat(64),observed_context_digest:"b".repeat(64)});has(stale,"scope_context_digest","BLOCKED");
+});
+test("WP04 resource bounds before parse/hash and unavailable adapter",async()=>{
+ const c=await core(),x=await inventory(c);let invoked=0;
+ const ctx={...x.context,sha256:async()=>{invoked++;return "a".repeat(64)}};
+ const large={...x.pins[0],bytes:new Uint8Array(256*1024)};
+ has(await c.validateInventory(Array(5001).fill(x.pins[0]),ctx),"resource_record_count");
+ has(await c.validateInventory(Array(513).fill(large),ctx),"resource_aggregate_bytes");
+ has(await c.validateInventory([{...large,bytes:new Uint8Array(256*1024+1)}],ctx),"resource_record_bytes");assert.equal(invoked,0);
+ has(await c.validateInventory(x.pins,{...x.context,sha256:async()=>{throw Error("SYNTHETIC_PRIVATE_MARKER")}}),"unavailable_hash","BLOCKED");
+});
