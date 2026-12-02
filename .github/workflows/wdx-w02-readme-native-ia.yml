@@ -1,0 +1,64 @@
+name: WDX W02 README native Internal Auditor handoff
+on:
+  push:
+    branches: [verify/wdx-w02-readme-native-ia]
+permissions: {}
+jobs:
+  advance:
+    if: github.event.created && github.run_attempt == 1 && github.repository_id == '1478843304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f034b74b1483fc4b540ada5acd3af2054462b0eb
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Native Validate to Internal Auditor
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd().resolve()
+          sys.path.insert(0,str(root))
+          from tools import install,session
+          assert pathlib.Path(session.__file__).resolve()==root/"tools/session.py"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="f034b74b1483fc4b540ada5acd3af2054462b0eb"
+          manifest=json.loads((root/"vib-install.json").read_text(encoding="utf-8"))
+          for path,digest in manifest["package_files_sha256"].items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,path
+          api=install.GitHub(os.environ["GH_TOKEN"])
+          target="vixttha/WaifuDex-Agent-Template"
+          state=session.load(api,target,"f034b74b1483fc4b540ada5acd3af2054462b0eb")
+          base="0b4ccfeaf1aac3817f5411e5911d4ffb89cd14fa"
+          candidate="a134d294ec0c0cebbd99767c0a788e5b5d3baaa7"
+          preview="52dd321a187859ca5526b35dd85cddf5343d764d"
+          assert state["product_sha"]==base and state["handoff"]["active"]["issue"]==3
+          ledger=state["ledger"]
+          history=state["handoff"]["history"]
+          assert len(history)==7 and history[-1]["handoff"]["candidate_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5"
+          assert len(ledger["issues"])==2 and ledger["issues"][0]["state"]=="integrated"
+          assert ledger["issues"][1]["state"]=="in_progress" and len(ledger["issues"][1]["acceptance"])==34
+          assert session.integration_snapshot(api,state,{"candidate_sha":candidate,"pull_request":4})=={"integration_base_sha":base,"integration_merge_sha":preview}
+          active=state["handoff"]["active"]
+          assert active["phase"]=="Validate" and active["candidate_sha"]==candidate and active["fix_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5" and active["evidence"]==[]
+          link="https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/46962436457/attempts/1"
+          note="Exact README-inclusive candidate GREEN 46962418023 and native pull_request preview GREEN 46962436457: 388/388, 47 groups plus 25+25 Python per OS and tree, 20 witnesses identical. Original fix preserved. CodeRabbit final incremental review requested; no staging."
+          args=["--target",target,"--expected-sha",state["ref"],"advance","--issue","3","--note",note,"--evidence",link]
+          subprocess.run([sys.executable,"-m","tools.session",*args],check=True)
+          subprocess.run([sys.executable,"-m","tools.session",*args,"--apply"],check=True)
+          after=session.load(api,target)
+          active=after["handoff"]["active"]
+          assert after["ledger"]==ledger and after["handoff"]["history"]==history
+          assert active["phase"]=="Internal Auditor" and active["candidate_sha"]==candidate and active["fix_sha"]=="1eac74b3314d0d0b1d4395a143cf4f82df1a9cc5" and active["evidence"]==[link]
+          assert active["integration_base_sha"]==base and active["integration_merge_sha"]==preview
+          print("WDX_README_NATIVE_IA "+json.dumps({"installed_sha":after["ref"],"active":active}),flush=True)
