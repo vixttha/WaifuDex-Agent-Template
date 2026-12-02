@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:character",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "character"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-CHR-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "origin": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Origin"
+        },
+        "adult_age": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Age"
+        },
+        "maturity": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Maturity"
+        },
+        "activity": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Activity"
+        },
+        "approval": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Approval"
+        },
+        "initial_provenance": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+        },
+        "collection_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        },
+        "origin_relations": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/OriginRelation"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "active_draft_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_revision"
+          }
+        }
+      },
+      "required": [
+        "display_name",
+        "origin",
+        "adult_age",
+        "maturity",
+        "activity",
+        "approval",
+        "initial_provenance",
+        "collection_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

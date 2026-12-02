@@ -1,0 +1,4336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:common",
+  "$defs": {
+    "SafeKey": {
+      "type": "string",
+      "pattern": "^(?!(?:__proto__|constructor|prototype)$)[\\s\\S]+$"
+    },
+    "Text": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 131072
+    },
+    "UUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "Decimal": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+    },
+    "Namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+    },
+    "Version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "Data": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 131072
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+          }
+        },
+        {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/DataMap"
+        }
+      ]
+    },
+    "DataMap": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+      },
+      "propertyNames": {
+        "$ref": "urn:wdx:ucms:1:common#/$defs/SafeKey"
+      }
+    },
+    "Localized": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^(?:und|[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*)$"
+          },
+          "value": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        },
+        "required": [
+          "language",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "Approval": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "proposed",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "Maturity": {
+      "type": "string",
+      "enum": [
+        "concept",
+        "exploration",
+        "prototype",
+        "defined",
+        "established",
+        "mature"
+      ]
+    },
+    "Activity": {
+      "type": "string",
+      "enum": [
+        "active",
+        "evolving",
+        "archived"
+      ]
+    },
+    "Rights": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "attributed",
+        "permission_documented",
+        "restricted"
+      ]
+    },
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "character",
+            "character_revision",
+            "character_dna",
+            "fingerprint",
+            "artwork",
+            "asset",
+            "master_reference",
+            "generation",
+            "recipe",
+            "design_item",
+            "design_preset",
+            "variation",
+            "world",
+            "relationship",
+            "journal_entry",
+            "collection",
+            "source",
+            "decision"
+          ]
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Age": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "const": "adult"
+        },
+        "chronological": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Decimal"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "years",
+                "months",
+                "days"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "life_stage": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        }
+      },
+      "required": [
+        "classification"
+      ],
+      "additionalProperties": false
+    },
+    "Measure": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Decimal"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "cm",
+                "mm",
+                "m",
+                "kg",
+                "in",
+                "ft",
+                "lb"
+              ]
+            },
+            {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Namespace"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "Color": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "swatch_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_asset"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Mark": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "location": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        }
+      },
+      "required": [
+        "kind",
+        "location",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "Anatomy": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "midline",
+            "other"
+          ]
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/NamedMeasure"
+          }
+        }
+      },
+      "required": [
+        "structure",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "NamedMeasure": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "measurement": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Measure"
+        }
+      },
+      "required": [
+        "name",
+        "measurement"
+      ],
+      "additionalProperties": false
+    },
+    "SideDescription": {
+      "type": "object",
+      "properties": {
+        "side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "midline",
+            "other"
+          ]
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "color": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Color"
+        }
+      },
+      "required": [
+        "side",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "MeasureOrText": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "measurement"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Measure"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+          }
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "when": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        }
+      },
+      "required": [
+        "label",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Basis": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "source"
+            },
+            "ref": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "owner_statement"
+            },
+            "statement": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            }
+          },
+          "required": [
+            "kind",
+            "statement"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Origin": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "original",
+            "imported",
+            "interpretation"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+          }
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "official_canon",
+            "owner_interpretation",
+            "unverified"
+          ]
+        },
+        "source_identity": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "universe": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "adaptation": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        }
+      },
+      "required": [
+        "kind",
+        "source_refs",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "OriginRelation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "interpretation_of",
+            "alternate_universe_of",
+            "adaptation_of"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "character"
+                },
+                "id": {
+                  "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "external"
+                },
+                "source_id": {
+                  "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+                }
+              },
+              "required": [
+                "kind",
+                "source_id"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "Extensions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:wdx:ucms:1:common#/$defs/Namespace"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Version"
+          },
+          "data": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "data",
+          "required"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Ref_character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "character"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_character_revision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "character_revision"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_character_dna": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "character_dna"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_fingerprint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "fingerprint"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_artwork": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "artwork"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "asset"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_master_reference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "master_reference"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_generation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "generation"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_recipe": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "recipe"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_design_item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "design_item"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_design_preset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "design_preset"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_variation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "variation"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_world": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "world"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_relationship": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "relationship"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_journal_entry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "journal_entry"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_collection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "collection"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "source"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Ref_decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "decision"
+        },
+        "sha256": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Claim_Localized": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Text": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Age": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Age"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Age"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_DataMap": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/DataMap"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/DataMap"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_5": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Origin": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Origin"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Origin"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_7": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/SideDescription"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/SideDescription"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_8": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Mark"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Mark"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Measure": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Measure"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Measure"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_10": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/NamedMeasure"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/NamedMeasure"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_11": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Anatomy"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Anatomy"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_12": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Color"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Color"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_MeasureOrText": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/MeasureOrText"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/MeasureOrText"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Color": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Color"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Color"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_15": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_16": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Predicate"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Predicate"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_17": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Event"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Event"
+              }
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_18": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Value_19": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Claim_Rights": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Rights"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "proposed"
+            },
+            "value": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Rights"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "official_canon",
+                "owner_interpretation",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FieldKey": {
+      "type": "string",
+      "enum": [
+        "M01.display_name",
+        "M01.aliases",
+        "M01.species",
+        "M01.gender",
+        "M01.symbols",
+        "M01.origin",
+        "M01.adult_age",
+        "M02.face_shape",
+        "M02.jaw",
+        "M02.cheekbones",
+        "M02.eyes",
+        "M02.brows",
+        "M02.lashes",
+        "M02.nose",
+        "M02.lips",
+        "M02.ears",
+        "M02.expression",
+        "M02.marks",
+        "M03.height",
+        "M03.build",
+        "M03.proportions",
+        "M03.anatomy",
+        "M03.posture",
+        "M03.hands",
+        "M03.feet",
+        "M03.limbs",
+        "M03.measurements",
+        "M04.colors",
+        "M04.gradient",
+        "M04.length",
+        "M04.texture",
+        "M04.thickness",
+        "M04.style",
+        "M04.fringe",
+        "M04.parting",
+        "M04.accessory_refs",
+        "M05.tone",
+        "M05.complexion",
+        "M05.marks",
+        "M05.freckles",
+        "M05.scars",
+        "M05.tattoos",
+        "M06.outfit_refs",
+        "M06.item_refs",
+        "M06.footwear",
+        "M06.materials",
+        "M06.patterns",
+        "M06.colors",
+        "M06.compatibility",
+        "M07.traits",
+        "M07.temperament",
+        "M07.motivations",
+        "M07.values",
+        "M07.interests",
+        "M07.habits",
+        "M07.fears",
+        "M08.origin_story",
+        "M08.occupation",
+        "M08.events",
+        "M08.accomplishments",
+        "M08.speech_notes",
+        "M09.powers",
+        "M09.skills",
+        "M09.knowledge",
+        "M09.strengths",
+        "M09.weaknesses",
+        "M09.limitations",
+        "M10.world_refs",
+        "M10.location",
+        "M10.culture",
+        "M10.factions",
+        "M10.timeline",
+        "M10.alternate_lore",
+        "M11.relationship_refs",
+        "M11.notes",
+        "M12.style",
+        "M12.palette",
+        "M12.technique",
+        "M12.lighting",
+        "M12.rendering",
+        "M13.reference_refs",
+        "M14.recipe_refs",
+        "M14.generation_ids",
+        "M15.dna_ref",
+        "M15.fingerprint_refs",
+        "M16.variation_refs",
+        "M17.tags",
+        "M17.collection_ids",
+        "M17.favorite",
+        "M17.rating",
+        "M17.categories",
+        "M18.source_refs",
+        "M18.attribution",
+        "M18.rights_status",
+        "M19.revision_refs",
+        "M19.journal_refs",
+        "M19.decision_refs",
+        "M19.generation_ids",
+        "M20.extension_names"
+      ]
+    },
+    "Predicate": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/FieldKey"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "eq",
+            "in",
+            "range"
+          ]
+        },
+        "value": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+        }
+      },
+      "required": [
+        "key",
+        "operator",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Restriction": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/FieldKey"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "locked",
+            "flexible",
+            "conditional",
+            "experimental",
+            "prohibited",
+            "undecided"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "character_revision",
+                "variation",
+                "style",
+                "outfit"
+              ]
+            },
+            "ref": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Ref"
+            },
+            "label": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Basis"
+          }
+        },
+        "allowed_values": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+          }
+        },
+        "prohibited_values": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Data"
+          }
+        },
+        "range": {
+          "type": "object",
+          "properties": {
+            "minimum": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Decimal"
+            },
+            "maximum": {
+              "$ref": "urn:wdx:ucms:1:common#/$defs/Decimal"
+            }
+          },
+          "required": [
+            "minimum",
+            "maximum"
+          ],
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Predicate"
+          }
+        },
+        "decision_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_decision"
+        }
+      },
+      "required": [
+        "key",
+        "mode",
+        "scope",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "AttributeMap": {
+      "type": "object",
+      "properties": {
+        "M01.display_name": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "M01.aliases": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+        },
+        "M01.species": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M01.gender": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M01.symbols": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+        },
+        "M01.origin": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Origin"
+        },
+        "M01.adult_age": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Age"
+        },
+        "M02.face_shape": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.jaw": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.cheekbones": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.eyes": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_7"
+        },
+        "M02.brows": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.lashes": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.nose": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.lips": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.ears": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.expression": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M02.marks": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+        },
+        "M03.height": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Measure"
+        },
+        "M03.build": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M03.proportions": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_10"
+        },
+        "M03.anatomy": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_11"
+        },
+        "M03.posture": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M03.hands": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M03.feet": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M03.limbs": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_11"
+        },
+        "M03.measurements": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_10"
+        },
+        "M04.colors": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+        },
+        "M04.gradient": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.length": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_MeasureOrText"
+        },
+        "M04.texture": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.thickness": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.style": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.fringe": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.parting": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M04.accessory_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_item"
+          }
+        },
+        "M05.tone": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Color"
+        },
+        "M05.complexion": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M05.marks": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+        },
+        "M05.freckles": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M05.scars": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+        },
+        "M05.tattoos": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_8"
+        },
+        "M06.outfit_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_preset"
+          }
+        },
+        "M06.item_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_design_item"
+          }
+        },
+        "M06.footwear": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M06.materials": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M06.patterns": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M06.colors": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+        },
+        "M06.compatibility": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_16"
+        },
+        "M07.traits": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M07.temperament": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M07.motivations": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M07.values": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M07.interests": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M07.habits": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M07.fears": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M08.origin_story": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M08.occupation": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M08.events": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_17"
+        },
+        "M08.accomplishments": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M08.speech_notes": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M09.powers": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M09.skills": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M09.knowledge": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M09.strengths": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M09.weaknesses": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M09.limitations": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M10.world_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_world"
+          }
+        },
+        "M10.location": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M10.culture": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M10.factions": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_15"
+        },
+        "M10.timeline": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_17"
+        },
+        "M10.alternate_lore": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M11.relationship_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_relationship"
+          }
+        },
+        "M11.notes": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M12.style": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M12.palette": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_12"
+        },
+        "M12.technique": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M12.lighting": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M12.rendering": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M13.reference_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_master_reference"
+          }
+        },
+        "M14.recipe_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_recipe"
+          }
+        },
+        "M14.generation_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "M15.dna_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_dna"
+        },
+        "M15.fingerprint_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_fingerprint"
+          }
+        },
+        "M16.variation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_variation"
+          }
+        },
+        "M17.tags": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+        },
+        "M17.collection_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "M17.favorite": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_18"
+        },
+        "M17.rating": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_19"
+        },
+        "M17.categories": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Value_5"
+        },
+        "M18.source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+          }
+        },
+        "M18.attribution": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Localized"
+        },
+        "M18.rights_status": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Rights"
+        },
+        "M19.revision_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_character_revision"
+          }
+        },
+        "M19.journal_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_journal_entry"
+          }
+        },
+        "M19.decision_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_decision"
+          }
+        },
+        "M19.generation_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "M20.extension_names": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Namespace"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

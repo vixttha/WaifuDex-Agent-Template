@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:collection",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "collection"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-COL-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "member_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "classification": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Localized"
+        },
+        "preferences": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/DataMap"
+        },
+        "archive_state": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        }
+      },
+      "required": [
+        "title",
+        "member_ids",
+        "classification"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

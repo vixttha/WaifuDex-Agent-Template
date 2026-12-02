@@ -1,0 +1,1554 @@
+{
+  "synthetic_only": true,
+  "records": [
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "character",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "display_id": "WDX-CHR-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "display_name": "Synthetic",
+        "origin": {
+          "kind": "original",
+          "source_refs": [],
+          "scope": "owner_interpretation"
+        },
+        "adult_age": {
+          "status": "confirmed",
+          "value": {
+            "classification": "adult"
+          },
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "maturity": "concept",
+        "activity": "active",
+        "approval": "draft",
+        "initial_provenance": {
+          "id": "00000000-0000-4000-8000-000000000017",
+          "revision": 1,
+          "type": "source",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "collection_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "character_revision",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "display_id": "WDX-REV-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_id": "00000000-0000-4000-8000-000000000001",
+        "parent_refs": [],
+        "approval": "draft",
+        "snapshot": {},
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "character_dna",
+      "id": "00000000-0000-4000-8000-000000000003",
+      "display_id": "WDX-DNA-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_id": "00000000-0000-4000-8000-000000000001",
+        "attributes": {},
+        "restrictions": [],
+        "reference_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "fingerprint",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "display_id": "WDX-FPR-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_id": "00000000-0000-4000-8000-000000000001",
+        "purpose": "Synthetic",
+        "dna_ref": {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "revision": 1,
+          "type": "character_dna",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "selected_attributes": [],
+        "reference_refs": [],
+        "effective_restrictions": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "artwork",
+      "id": "00000000-0000-4000-8000-000000000005",
+      "display_id": "WDX-ART-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "asset_ref": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "revision": 1,
+          "type": "asset",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "character_ids": [],
+        "classification": [],
+        "approval": "draft",
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "asset",
+      "id": "00000000-0000-4000-8000-000000000006",
+      "display_id": "WDX-AST-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "byte_size": 0,
+        "media_type": "Synthetic",
+        "original_name": "Synthetic",
+        "asset_role": "original",
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "master_reference",
+      "id": "00000000-0000-4000-8000-000000000007",
+      "display_id": "WDX-REF-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_id": "00000000-0000-4000-8000-000000000001",
+        "artwork_ref": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "revision": 1,
+          "type": "artwork",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "role": "portrait",
+        "authority": "primary",
+        "approval": "draft"
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "generation",
+      "id": "00000000-0000-4000-8000-000000000008",
+      "display_id": "WDX-GEN-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_ids": [],
+        "provider": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "model": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "prompt": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "parameters": {
+          "status": "confirmed",
+          "value": {},
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "input_refs": [],
+        "outcome": "planned",
+        "started_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "recipe",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "display_id": "WDX-RCP-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "title": "Synthetic",
+        "instructions": "Synthetic",
+        "provider_constraints": [],
+        "parameter_claims": {},
+        "reference_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "design_item",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "display_id": "WDX-DSN-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "title": "Synthetic",
+        "category": "Synthetic",
+        "description": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "compatibility": [],
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "design_preset",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "display_id": "WDX-PRE-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "title": "Synthetic",
+        "item_refs": [],
+        "compatibility": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "variation",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "display_id": "WDX-VAR-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_id": "00000000-0000-4000-8000-000000000001",
+        "base_revision": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "revision": 1,
+          "type": "character_revision",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "variation_kind": "Synthetic",
+        "approval": "draft",
+        "differences": {}
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "world",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "display_id": "WDX-WLD-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "title": "Synthetic",
+        "origin": {
+          "kind": "original",
+          "source_refs": [],
+          "scope": "owner_interpretation"
+        },
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "relationship",
+      "id": "00000000-0000-4000-8000-000000000014",
+      "display_id": "WDX-REL-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "from_character_id": "00000000-0000-4000-8000-000000000001",
+        "to_character_id": "00000000-0000-4000-8000-000000000001",
+        "kind": "Synthetic",
+        "world_scope": {
+          "kind": "unscoped"
+        },
+        "claim": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "journal_entry",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "display_id": "WDX-JRN-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "character_ids": [],
+        "event_kind": "Synthetic",
+        "body": "Synthetic",
+        "occurred_at": "2026-01-01T00:00:00Z",
+        "source_refs": []
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "collection",
+      "id": "00000000-0000-4000-8000-000000000016",
+      "display_id": "WDX-COL-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "title": "Synthetic",
+        "member_ids": [],
+        "classification": "Synthetic"
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "source",
+      "id": "00000000-0000-4000-8000-000000000017",
+      "display_id": "WDX-SRC-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "source_kind": "Synthetic",
+        "citation": {
+          "status": "confirmed",
+          "value": "Synthetic",
+          "basis": [
+            {
+              "kind": "owner_statement",
+              "statement": "Synthetic fixture"
+            }
+          ]
+        },
+        "rights_status": "unknown",
+        "observed_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "standard": "WDX-UCMS",
+      "schema_version": "1.0.0",
+      "record_type": "decision",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "display_id": "WDX-DEC-000001",
+      "revision": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "privacy": "private",
+      "provenance": [],
+      "extensions": {},
+      "payload": {
+        "operation": "Synthetic",
+        "target_ids": [],
+        "base_manifest_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "candidate_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "actor_role": "Synthetic",
+        "disposition": "Synthetic",
+        "decided_at": "2026-01-01T00:00:00Z",
+        "scope": {}
+      }
+    }
+  ],
+  "domain_examples": {
+    "M01": {
+      "display_name": {
+        "status": "confirmed",
+        "value": "Synthetic",
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "aliases": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "species": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "gender": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "symbols": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "origin": {
+        "status": "confirmed",
+        "value": {
+          "kind": "original",
+          "source_refs": [],
+          "scope": "owner_interpretation"
+        },
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "adult_age": {
+        "status": "confirmed",
+        "value": {
+          "classification": "adult"
+        },
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M02": {
+      "face_shape": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "jaw": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "cheekbones": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "eyes": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "brows": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "lashes": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "nose": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "lips": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "ears": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "expression": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "marks": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M03": {
+      "height": {
+        "status": "confirmed",
+        "value": {
+          "value": "1",
+          "unit": "cm"
+        },
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "build": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "proportions": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "anatomy": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "posture": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "hands": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "feet": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "limbs": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "measurements": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M04": {
+      "colors": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "gradient": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "length": {
+        "status": "confirmed",
+        "value": {
+          "kind": "measurement",
+          "value": {
+            "value": "1",
+            "unit": "cm"
+          }
+        },
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "texture": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "thickness": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "style": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "fringe": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "parting": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "accessory_refs": []
+    },
+    "M05": {
+      "tone": {
+        "status": "confirmed",
+        "value": {
+          "hex": "#AABBCC"
+        },
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "complexion": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "marks": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "freckles": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "scars": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "tattoos": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M06": {
+      "outfit_refs": [],
+      "item_refs": [],
+      "footwear": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "materials": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "patterns": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "colors": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "compatibility": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M07": {
+      "traits": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "temperament": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "motivations": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "values": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "interests": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "habits": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "fears": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M08": {
+      "origin_story": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "occupation": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "events": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "accomplishments": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "speech_notes": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M09": {
+      "powers": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "skills": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "knowledge": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "strengths": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "weaknesses": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "limitations": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M10": {
+      "world_refs": [],
+      "location": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "culture": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "factions": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "timeline": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "alternate_lore": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M11": {
+      "relationship_refs": [],
+      "notes": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M12": {
+      "style": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "palette": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "technique": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "lighting": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "rendering": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M13": {
+      "reference_refs": []
+    },
+    "M14": {
+      "recipe_refs": [],
+      "generation_ids": []
+    },
+    "M15": {
+      "dna_ref": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "revision": 1,
+        "type": "character_dna",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "fingerprint_refs": []
+    },
+    "M16": {
+      "variation_refs": []
+    },
+    "M17": {
+      "tags": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "collection_ids": [],
+      "favorite": {
+        "status": "confirmed",
+        "value": false,
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "rating": {
+        "status": "confirmed",
+        "value": 0,
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "categories": {
+        "status": "confirmed",
+        "value": [],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M18": {
+      "source_refs": [],
+      "attribution": {
+        "status": "confirmed",
+        "value": [
+          {
+            "language": "und",
+            "value": "Synthetic"
+          }
+        ],
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      },
+      "rights_status": {
+        "status": "confirmed",
+        "value": "unknown",
+        "basis": [
+          {
+            "kind": "owner_statement",
+            "statement": "Synthetic fixture"
+          }
+        ]
+      }
+    },
+    "M19": {
+      "revision_refs": [],
+      "journal_refs": [],
+      "decision_refs": [],
+      "generation_ids": []
+    },
+    "M20": {
+      "extension_names": []
+    }
+  }
+}

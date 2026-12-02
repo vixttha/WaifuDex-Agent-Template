@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:decision",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "decision"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-DEC-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "target_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "base_manifest_digest": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        },
+        "candidate_digest": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Digest"
+        },
+        "actor_role": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "disposition": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "decided_at": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+        },
+        "scope": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/DataMap"
+        },
+        "reason": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "supersedes_id": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref"
+          }
+        },
+        "expires_at": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "operation",
+        "target_ids",
+        "base_manifest_digest",
+        "candidate_digest",
+        "actor_role",
+        "disposition",
+        "decided_at",
+        "scope"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

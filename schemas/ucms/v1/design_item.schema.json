@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:design_item",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "design_item"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-DSN-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "category": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "description": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Predicate"
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_source"
+          }
+        },
+        "attribute_claims": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/AttributeMap"
+        },
+        "asset_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_asset"
+          }
+        },
+        "recipe_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_recipe"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "compatibility",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}

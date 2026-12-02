@@ -1,0 +1,1434 @@
+{
+  "version": "1.0.0",
+  "domains": [
+    {
+      "id": "M01",
+      "block": "identity",
+      "authority": "CHR authoritative for registration, REV historical snapshot"
+    },
+    {
+      "id": "M02",
+      "block": "facial_identity",
+      "authority": "DNA authority; REV snapshot references it"
+    },
+    {
+      "id": "M03",
+      "block": "physical_appearance",
+      "authority": "DNA"
+    },
+    {
+      "id": "M04",
+      "block": "hair",
+      "authority": "DNA"
+    },
+    {
+      "id": "M05",
+      "block": "skin_markings",
+      "authority": "DNA"
+    },
+    {
+      "id": "M06",
+      "block": "fashion",
+      "authority": "REV and design refs"
+    },
+    {
+      "id": "M07",
+      "block": "personality",
+      "authority": "REV"
+    },
+    {
+      "id": "M08",
+      "block": "biography",
+      "authority": "REV"
+    },
+    {
+      "id": "M09",
+      "block": "abilities",
+      "authority": "REV"
+    },
+    {
+      "id": "M10",
+      "block": "world_lore",
+      "authority": "REV/WLD"
+    },
+    {
+      "id": "M11",
+      "block": "relationships",
+      "authority": "REL and REV references"
+    },
+    {
+      "id": "M12",
+      "block": "artistic_direction",
+      "authority": "DNA/DSN"
+    },
+    {
+      "id": "M13",
+      "block": "master_references",
+      "authority": "REF links; role, view and authority in REF"
+    },
+    {
+      "id": "M14",
+      "block": "generation_recipes",
+      "authority": "RCP and GEN separate"
+    },
+    {
+      "id": "M15",
+      "block": "character_dna",
+      "authority": "derived references, no duplicated authority"
+    },
+    {
+      "id": "M16",
+      "block": "variations",
+      "authority": "VAR"
+    },
+    {
+      "id": "M17",
+      "block": "classification",
+      "authority": "CHR/COL/ART"
+    },
+    {
+      "id": "M18",
+      "block": "provenance_rights",
+      "authority": "SRC"
+    },
+    {
+      "id": "M19",
+      "block": "creative_history",
+      "authority": "historical references only"
+    },
+    {
+      "id": "M20",
+      "block": "custom_extensions",
+      "authority": "envelope extensions owns values"
+    }
+  ],
+  "fields": [
+    {
+      "key": "M01.display_name",
+      "domain": "M01",
+      "block": "identity",
+      "field": "display_name",
+      "value_type": "T",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "display name"
+    },
+    {
+      "key": "M01.aliases",
+      "domain": "M01",
+      "block": "identity",
+      "field": "aliases",
+      "value_type": "T[]",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "aliases"
+    },
+    {
+      "key": "M01.species",
+      "domain": "M01",
+      "block": "identity",
+      "field": "species",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "species"
+    },
+    {
+      "key": "M01.gender",
+      "domain": "M01",
+      "block": "identity",
+      "field": "gender",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "gender"
+    },
+    {
+      "key": "M01.symbols",
+      "domain": "M01",
+      "block": "identity",
+      "field": "symbols",
+      "value_type": "T[]",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "symbols"
+    },
+    {
+      "key": "M01.origin",
+      "domain": "M01",
+      "block": "identity",
+      "field": "origin",
+      "value_type": "Origin",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "origin"
+    },
+    {
+      "key": "M01.adult_age",
+      "domain": "M01",
+      "block": "identity",
+      "field": "adult_age",
+      "value_type": "Age",
+      "representation": "claim",
+      "authority": "CHR authoritative for registration, REV historical snapshot",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "adult age"
+    },
+    {
+      "key": "M02.face_shape",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "face_shape",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "face shape"
+    },
+    {
+      "key": "M02.jaw",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "jaw",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "jaw"
+    },
+    {
+      "key": "M02.cheekbones",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "cheekbones",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "cheekbones"
+    },
+    {
+      "key": "M02.eyes",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "eyes",
+      "value_type": "SideDescription[]",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "eyes"
+    },
+    {
+      "key": "M02.brows",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "brows",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "brows"
+    },
+    {
+      "key": "M02.lashes",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "lashes",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "lashes"
+    },
+    {
+      "key": "M02.nose",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "nose",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "nose"
+    },
+    {
+      "key": "M02.lips",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "lips",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "lips"
+    },
+    {
+      "key": "M02.ears",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "ears",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "ears"
+    },
+    {
+      "key": "M02.expression",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "expression",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "expression"
+    },
+    {
+      "key": "M02.marks",
+      "domain": "M02",
+      "block": "facial_identity",
+      "field": "marks",
+      "value_type": "Mark[]",
+      "representation": "claim",
+      "authority": "DNA authority; REV snapshot references it",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "marks"
+    },
+    {
+      "key": "M03.height",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "height",
+      "value_type": "Measure",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "height"
+    },
+    {
+      "key": "M03.build",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "build",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "build"
+    },
+    {
+      "key": "M03.proportions",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "proportions",
+      "value_type": "NamedMeasure[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "proportions"
+    },
+    {
+      "key": "M03.anatomy",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "anatomy",
+      "value_type": "Anatomy[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "anatomy"
+    },
+    {
+      "key": "M03.posture",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "posture",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "posture"
+    },
+    {
+      "key": "M03.hands",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "hands",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "hands"
+    },
+    {
+      "key": "M03.feet",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "feet",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "feet"
+    },
+    {
+      "key": "M03.limbs",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "limbs",
+      "value_type": "Anatomy[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "limbs"
+    },
+    {
+      "key": "M03.measurements",
+      "domain": "M03",
+      "block": "physical_appearance",
+      "field": "measurements",
+      "value_type": "NamedMeasure[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "measurements"
+    },
+    {
+      "key": "M04.colors",
+      "domain": "M04",
+      "block": "hair",
+      "field": "colors",
+      "value_type": "Color[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "colors"
+    },
+    {
+      "key": "M04.gradient",
+      "domain": "M04",
+      "block": "hair",
+      "field": "gradient",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "gradient"
+    },
+    {
+      "key": "M04.length",
+      "domain": "M04",
+      "block": "hair",
+      "field": "length",
+      "value_type": "MeasureOrText",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "length"
+    },
+    {
+      "key": "M04.texture",
+      "domain": "M04",
+      "block": "hair",
+      "field": "texture",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "texture"
+    },
+    {
+      "key": "M04.thickness",
+      "domain": "M04",
+      "block": "hair",
+      "field": "thickness",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "thickness"
+    },
+    {
+      "key": "M04.style",
+      "domain": "M04",
+      "block": "hair",
+      "field": "style",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "style"
+    },
+    {
+      "key": "M04.fringe",
+      "domain": "M04",
+      "block": "hair",
+      "field": "fringe",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "fringe"
+    },
+    {
+      "key": "M04.parting",
+      "domain": "M04",
+      "block": "hair",
+      "field": "parting",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "parting"
+    },
+    {
+      "key": "M04.accessory_refs",
+      "domain": "M04",
+      "block": "hair",
+      "field": "accessory_refs",
+      "value_type": "Ref<design_item>[]",
+      "representation": "reference",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "accessory refs"
+    },
+    {
+      "key": "M05.tone",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "tone",
+      "value_type": "Color",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "tone"
+    },
+    {
+      "key": "M05.complexion",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "complexion",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "complexion"
+    },
+    {
+      "key": "M05.marks",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "marks",
+      "value_type": "Mark[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "marks"
+    },
+    {
+      "key": "M05.freckles",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "freckles",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "freckles"
+    },
+    {
+      "key": "M05.scars",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "scars",
+      "value_type": "Mark[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "scars"
+    },
+    {
+      "key": "M05.tattoos",
+      "domain": "M05",
+      "block": "skin_markings",
+      "field": "tattoos",
+      "value_type": "Mark[]",
+      "representation": "claim",
+      "authority": "DNA",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "tattoos"
+    },
+    {
+      "key": "M06.outfit_refs",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "outfit_refs",
+      "value_type": "Ref<design_preset>[]",
+      "representation": "reference",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "outfit refs"
+    },
+    {
+      "key": "M06.item_refs",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "item_refs",
+      "value_type": "Ref<design_item>[]",
+      "representation": "reference",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "item refs"
+    },
+    {
+      "key": "M06.footwear",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "footwear",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "footwear"
+    },
+    {
+      "key": "M06.materials",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "materials",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "materials"
+    },
+    {
+      "key": "M06.patterns",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "patterns",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "patterns"
+    },
+    {
+      "key": "M06.colors",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "colors",
+      "value_type": "Color[]",
+      "representation": "claim",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "colors"
+    },
+    {
+      "key": "M06.compatibility",
+      "domain": "M06",
+      "block": "fashion",
+      "field": "compatibility",
+      "value_type": "Predicate[]",
+      "representation": "claim",
+      "authority": "REV and design refs",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "compatibility"
+    },
+    {
+      "key": "M07.traits",
+      "domain": "M07",
+      "block": "personality",
+      "field": "traits",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "traits"
+    },
+    {
+      "key": "M07.temperament",
+      "domain": "M07",
+      "block": "personality",
+      "field": "temperament",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "temperament"
+    },
+    {
+      "key": "M07.motivations",
+      "domain": "M07",
+      "block": "personality",
+      "field": "motivations",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "motivations"
+    },
+    {
+      "key": "M07.values",
+      "domain": "M07",
+      "block": "personality",
+      "field": "values",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "values"
+    },
+    {
+      "key": "M07.interests",
+      "domain": "M07",
+      "block": "personality",
+      "field": "interests",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "interests"
+    },
+    {
+      "key": "M07.habits",
+      "domain": "M07",
+      "block": "personality",
+      "field": "habits",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "habits"
+    },
+    {
+      "key": "M07.fears",
+      "domain": "M07",
+      "block": "personality",
+      "field": "fears",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "fears"
+    },
+    {
+      "key": "M08.origin_story",
+      "domain": "M08",
+      "block": "biography",
+      "field": "origin_story",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "origin story"
+    },
+    {
+      "key": "M08.occupation",
+      "domain": "M08",
+      "block": "biography",
+      "field": "occupation",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "occupation"
+    },
+    {
+      "key": "M08.events",
+      "domain": "M08",
+      "block": "biography",
+      "field": "events",
+      "value_type": "Event[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "events"
+    },
+    {
+      "key": "M08.accomplishments",
+      "domain": "M08",
+      "block": "biography",
+      "field": "accomplishments",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "accomplishments"
+    },
+    {
+      "key": "M08.speech_notes",
+      "domain": "M08",
+      "block": "biography",
+      "field": "speech_notes",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "speech notes"
+    },
+    {
+      "key": "M09.powers",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "powers",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "powers"
+    },
+    {
+      "key": "M09.skills",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "skills",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "skills"
+    },
+    {
+      "key": "M09.knowledge",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "knowledge",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "knowledge"
+    },
+    {
+      "key": "M09.strengths",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "strengths",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "strengths"
+    },
+    {
+      "key": "M09.weaknesses",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "weaknesses",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "weaknesses"
+    },
+    {
+      "key": "M09.limitations",
+      "domain": "M09",
+      "block": "abilities",
+      "field": "limitations",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "limitations"
+    },
+    {
+      "key": "M10.world_refs",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "world_refs",
+      "value_type": "Ref<world>[]",
+      "representation": "reference",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "world refs"
+    },
+    {
+      "key": "M10.location",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "location",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "location"
+    },
+    {
+      "key": "M10.culture",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "culture",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "culture"
+    },
+    {
+      "key": "M10.factions",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "factions",
+      "value_type": "L[]",
+      "representation": "claim",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "factions"
+    },
+    {
+      "key": "M10.timeline",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "timeline",
+      "value_type": "Event[]",
+      "representation": "claim",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "timeline"
+    },
+    {
+      "key": "M10.alternate_lore",
+      "domain": "M10",
+      "block": "world_lore",
+      "field": "alternate_lore",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REV/WLD",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "alternate lore"
+    },
+    {
+      "key": "M11.relationship_refs",
+      "domain": "M11",
+      "block": "relationships",
+      "field": "relationship_refs",
+      "value_type": "Ref<relationship>[]",
+      "representation": "reference",
+      "authority": "REL and REV references",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "relationship refs"
+    },
+    {
+      "key": "M11.notes",
+      "domain": "M11",
+      "block": "relationships",
+      "field": "notes",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "REL and REV references",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "notes"
+    },
+    {
+      "key": "M12.style",
+      "domain": "M12",
+      "block": "artistic_direction",
+      "field": "style",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA/DSN",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "style"
+    },
+    {
+      "key": "M12.palette",
+      "domain": "M12",
+      "block": "artistic_direction",
+      "field": "palette",
+      "value_type": "Color[]",
+      "representation": "claim",
+      "authority": "DNA/DSN",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "palette"
+    },
+    {
+      "key": "M12.technique",
+      "domain": "M12",
+      "block": "artistic_direction",
+      "field": "technique",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA/DSN",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "technique"
+    },
+    {
+      "key": "M12.lighting",
+      "domain": "M12",
+      "block": "artistic_direction",
+      "field": "lighting",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA/DSN",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "lighting"
+    },
+    {
+      "key": "M12.rendering",
+      "domain": "M12",
+      "block": "artistic_direction",
+      "field": "rendering",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "DNA/DSN",
+      "applies_to": [
+        "character_revision",
+        "character_dna"
+      ],
+      "label": "rendering"
+    },
+    {
+      "key": "M13.reference_refs",
+      "domain": "M13",
+      "block": "master_references",
+      "field": "reference_refs",
+      "value_type": "Ref<master_reference>[]",
+      "representation": "reference",
+      "authority": "REF links; role, view and authority in REF",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "reference refs"
+    },
+    {
+      "key": "M14.recipe_refs",
+      "domain": "M14",
+      "block": "generation_recipes",
+      "field": "recipe_refs",
+      "value_type": "Ref<recipe>[]",
+      "representation": "reference",
+      "authority": "RCP and GEN separate",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "recipe refs"
+    },
+    {
+      "key": "M14.generation_ids",
+      "domain": "M14",
+      "block": "generation_recipes",
+      "field": "generation_ids",
+      "value_type": "UUID[]",
+      "representation": "reference",
+      "authority": "RCP and GEN separate",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "generation ids"
+    },
+    {
+      "key": "M15.dna_ref",
+      "domain": "M15",
+      "block": "character_dna",
+      "field": "dna_ref",
+      "value_type": "Ref<character_dna>",
+      "representation": "reference",
+      "authority": "derived references, no duplicated authority",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "dna ref"
+    },
+    {
+      "key": "M15.fingerprint_refs",
+      "domain": "M15",
+      "block": "character_dna",
+      "field": "fingerprint_refs",
+      "value_type": "Ref<fingerprint>[]",
+      "representation": "reference",
+      "authority": "derived references, no duplicated authority",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "fingerprint refs"
+    },
+    {
+      "key": "M16.variation_refs",
+      "domain": "M16",
+      "block": "variations",
+      "field": "variation_refs",
+      "value_type": "Ref<variation>[]",
+      "representation": "reference",
+      "authority": "VAR",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "variation refs"
+    },
+    {
+      "key": "M17.tags",
+      "domain": "M17",
+      "block": "classification",
+      "field": "tags",
+      "value_type": "T[]",
+      "representation": "claim",
+      "authority": "CHR/COL/ART",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "tags"
+    },
+    {
+      "key": "M17.collection_ids",
+      "domain": "M17",
+      "block": "classification",
+      "field": "collection_ids",
+      "value_type": "UUID[]",
+      "representation": "reference",
+      "authority": "CHR/COL/ART",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "collection ids"
+    },
+    {
+      "key": "M17.favorite",
+      "domain": "M17",
+      "block": "classification",
+      "field": "favorite",
+      "value_type": "bool",
+      "representation": "claim",
+      "authority": "CHR/COL/ART",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "favorite"
+    },
+    {
+      "key": "M17.rating",
+      "domain": "M17",
+      "block": "classification",
+      "field": "rating",
+      "value_type": "int0..5",
+      "representation": "claim",
+      "authority": "CHR/COL/ART",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "rating"
+    },
+    {
+      "key": "M17.categories",
+      "domain": "M17",
+      "block": "classification",
+      "field": "categories",
+      "value_type": "T[]",
+      "representation": "claim",
+      "authority": "CHR/COL/ART",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "categories"
+    },
+    {
+      "key": "M18.source_refs",
+      "domain": "M18",
+      "block": "provenance_rights",
+      "field": "source_refs",
+      "value_type": "Ref<source>[]",
+      "representation": "reference",
+      "authority": "SRC",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "source refs"
+    },
+    {
+      "key": "M18.attribution",
+      "domain": "M18",
+      "block": "provenance_rights",
+      "field": "attribution",
+      "value_type": "L",
+      "representation": "claim",
+      "authority": "SRC",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "attribution"
+    },
+    {
+      "key": "M18.rights_status",
+      "domain": "M18",
+      "block": "provenance_rights",
+      "field": "rights_status",
+      "value_type": "Rights",
+      "representation": "claim",
+      "authority": "SRC",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "rights status"
+    },
+    {
+      "key": "M19.revision_refs",
+      "domain": "M19",
+      "block": "creative_history",
+      "field": "revision_refs",
+      "value_type": "Ref<character_revision>[]",
+      "representation": "reference",
+      "authority": "historical references only",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "revision refs"
+    },
+    {
+      "key": "M19.journal_refs",
+      "domain": "M19",
+      "block": "creative_history",
+      "field": "journal_refs",
+      "value_type": "Ref<journal_entry>[]",
+      "representation": "reference",
+      "authority": "historical references only",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "journal refs"
+    },
+    {
+      "key": "M19.decision_refs",
+      "domain": "M19",
+      "block": "creative_history",
+      "field": "decision_refs",
+      "value_type": "Ref<decision>[]",
+      "representation": "reference",
+      "authority": "historical references only",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "decision refs"
+    },
+    {
+      "key": "M19.generation_ids",
+      "domain": "M19",
+      "block": "creative_history",
+      "field": "generation_ids",
+      "value_type": "UUID[]",
+      "representation": "reference",
+      "authority": "historical references only",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "generation ids"
+    },
+    {
+      "key": "M20.extension_names",
+      "domain": "M20",
+      "block": "custom_extensions",
+      "field": "extension_names",
+      "value_type": "Namespace[]",
+      "representation": "reference",
+      "authority": "envelope extensions owns values",
+      "applies_to": [
+        "character_revision"
+      ],
+      "label": "extension names"
+    }
+  ]
+}

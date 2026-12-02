@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wdx:ucms:1:generation",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/standard"
+    },
+    "schema_version": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/schema_version"
+    },
+    "record_type": {
+      "const": "generation"
+    },
+    "id": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/id"
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^WDX-GEN-(?!0+$)[0-9]{6,}$"
+    },
+    "revision": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/revision"
+    },
+    "created_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/created_at"
+    },
+    "updated_at": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/updated_at"
+    },
+    "privacy": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/privacy"
+    },
+    "provenance": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:wdx:ucms:1:envelope#/$defs/extensions"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "character_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "provider": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "model": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "prompt": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "parameters": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_DataMap"
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/Ref"
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "succeeded",
+            "failed",
+            "unavailable",
+            "cancelled"
+          ]
+        },
+        "started_at": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+        },
+        "recipe_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_recipe"
+        },
+        "seed": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Claim_Text"
+        },
+        "output_artwork_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:wdx:ucms:1:common#/$defs/UUID"
+          }
+        },
+        "ended_at": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Timestamp"
+        },
+        "failure_summary": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Text"
+        },
+        "transfer_decision_ref": {
+          "$ref": "urn:wdx:ucms:1:common#/$defs/Ref_decision"
+        }
+      },
+      "required": [
+        "character_ids",
+        "provider",
+        "model",
+        "prompt",
+        "parameters",
+        "input_refs",
+        "outcome",
+        "started_at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "standard",
+    "schema_version",
+    "record_type",
+    "id",
+    "display_id",
+    "revision",
+    "created_at",
+    "updated_at",
+    "privacy",
+    "provenance",
+    "extensions",
+    "payload"
+  ],
+  "additionalProperties": false
+}
