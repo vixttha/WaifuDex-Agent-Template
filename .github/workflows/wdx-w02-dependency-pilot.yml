@@ -1,0 +1,40 @@
+name: WDX W02 bounded dependency pilot
+on:
+  push:
+    branches: [verify/wdx-w02-dependency-pilot-3]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.event.created && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Resolve and audit exact synthetic pilot dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pilot
+          node --version
+          npm --version
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=moderate --json
+      - name: Verify standalone strict validator, TypeScript and dependency receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pilot
+          node node_modules/typescript/bin/tsc --version
+          node pilot.mjs
