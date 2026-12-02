@@ -151,3 +151,95 @@ test("CR-002-006 private-use BCP47 tags normalize without merging duplicates",as
  const cases={private:crResult(r),normalized:r.status==="PASS"?r.value.draft_revision.payload.snapshot.M01.species.value[0].language:null,canonical:refs.canonicalLanguage("X-WdX")??null,duplicate:crResult(await c.prepareRegistration(duplicate,y.inv,y.context)),malformed:crResult(malformed),tooLong:crResult(tooLong),ordinary:crResult(ordinary),ordinaryTag:ordinary.status==="PASS"?ordinary.value.draft_revision.payload.snapshot.M01.species.value[0].language:null};
  crWitness("CR-002-006",cases,{private:"PASS:registration:",normalized:"x-wdx",canonical:"x-wdx",duplicate:"FAIL:semantic:language_invalid",malformed:"FAIL:registration:shape_snapshot",tooLong:"FAIL:registration:shape_snapshot",ordinary:"PASS:registration:",ordinaryTag:"en-US"});
 });
+
+function arcWitness(id,cases,expected){
+ console.log("WDX_ARC_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+test("ARC-T03 stable registration context across callbacks and hashing",async()=>{
+ const c=await core(),a="a".repeat(64),b="b".repeat(64);
+ const run=async point=>{
+   const x=await setup(c),inv=pass(await c.validateInventory(x.pins,{...x.vc,expected_context_digest:a,observed_context_digest:a}));
+   const ctx={...x.context,expected_context_digest:a,observed_context_digest:a};let hashes=0,replaced=0;
+   const mutate=()=>{ctx.expected_context_digest=b;ctx.observed_context_digest=b;ctx.sha256=async data=>{replaced++;return hash(data)}};
+   const now=ctx.now,allocate=ctx.allocate_uuid;
+   ctx.now=()=>{if(point==="time")mutate();return now()};
+   ctx.allocate_uuid=()=>{if(point==="allocator")mutate();return allocate()};
+   ctx.sha256=async data=>{hashes++;if(point==="candidate"&&hashes===1||point==="combined"&&hashes===2)mutate();return hash(data)};
+   const r=await c.prepareRegistration(x.input,inv,ctx);
+   return {result:crResult(r),captured:r.status==="PASS"&&r.value.expected_context_digest===a&&r.value.observed_context_digest===a,hashes,replaced,allocations:x.calls()};
+ };
+ const cases={time:await run("time"),allocator:await run("allocator"),candidate:await run("candidate"),combined:await run("combined")};
+ const stable={result:"PASS:registration:",captured:true,hashes:4,replaced:0,allocations:1};
+ arcWitness("ARC-T03",cases,{time:stable,allocator:stable,candidate:stable,combined:stable});
+});
+test("ARC-T04 auxiliary limits and combined inventory admission",async()=>{
+ const c=await core(),x=await setup(c);
+ const historyCase=async count=>{
+   const y=await setup(c),rows=y.context.history.identities,history={complete:true,identities:[...rows,...Array(count-rows.length).fill(rows[0])]};
+   const r=await c.prepareRegistration(y.input,y.inv,{...y.context,history});
+   return {result:crResult(r),allocations:y.calls()};
+ };
+ const unitCase=async units=>{
+   const y=await setup(c);let hashes=0;
+   const r=await c.prepareRegistration(y.input,y.inv,{...y.context,registered_units:units,sha256:async data=>{hashes++;return hash(data)}});
+   return {result:crResult(r),allocations:y.calls(),hashes};
+ };
+ const longUnit="a."+"b".repeat(131070);
+ const historyAt=await historyCase(100000),historyOver=await historyCase(100001);
+ const unitsAt=await unitCase(Array(5000).fill("example.unit")),unitsOver=await unitCase(Array(5001).fill("example.unit"));
+ // Unit-only 16 MiB is valid for validation; the same unit list plus history exceeds registration's combined budget.
+ const at=await c.validateInventory(x.pins,{...x.vc,registered_units:Array(128).fill(longUnit)});
+ const over=await c.validateInventory(x.pins,{...x.vc,registered_units:Array(129).fill(longUnit)});
+ const combinedAux=await unitCase(Array(128).fill(longUnit));
+ // Full admitted inventory: one collection and 4,999 distinct source records.
+ const fullRecords=[...x.records],fullPins=[...x.pins];
+ for(let i=2;i<5000;i++){
+   const source=structuredClone(x.source);source.id=uuid(10000+i);source.display_id="WDX-SRC-"+String(i).padStart(6,"0");
+   fullRecords.push(source);fullPins.push(await pin(c,source));
+ }
+ const full=pass(await c.validateInventory(fullPins,x.vc)),history={complete:true,identities:fullRecords.map(q=>({id:q.id,display_id:q.display_id}))};
+ let fullHashes=0;
+ const combined=await c.prepareRegistration(x.input,full,{...x.context,history,sha256:async data=>{fullHashes++;return hash(data)}});
+ const cases={historyAt,historyOver,unitsAt,unitsOver,auxAt:crResult(at),auxOver:crResult(over),combinedAux,combinedCount:{result:crResult(combined),allocations:x.calls(),hashes:fullHashes}};
+ arcWitness("ARC-T04",cases,{historyAt:{result:"PASS:registration:",allocations:1},historyOver:{result:"BLOCKED:registration:resource_history_count",allocations:0},unitsAt:{result:"PASS:registration:",allocations:1,hashes:4},unitsOver:{result:"BLOCKED:registration:resource_unit_count",allocations:0,hashes:0},auxAt:"PASS:semantic:",auxOver:"BLOCKED:semantic:resource_auxiliary_bytes",combinedAux:{result:"BLOCKED:registration:resource_auxiliary_bytes",allocations:0,hashes:0},combinedCount:{result:"FAIL:semantic:resource_record_count",allocations:0,hashes:0}});
+});
+async function arcSourceFixture(c,identities,worlds){
+ const x=await setup(c,true),old=structuredClone(x.records[2]);
+ old.payload.origin.source_identity={status:"proposed",value:identities,basis};
+ old.payload.origin.universe={status:"proposed",value:worlds,basis};
+ const inv=pass(await c.validateInventory([...x.pins.slice(0,2),await pin(c,old)],x.vc));
+ return {...x,inv};
+}
+const arcSourceInput=(x,identity,world)=>({...x.input,origin:{kind:"imported",scope:"unverified",source_refs:[ref(x.pins[0])],source_identity:{status:"proposed",value:loc(identity),basis},universe:{status:"proposed",value:loc(world),basis}}});
+const arcSourceWarning=r=>({result:r.status,source:r.issues.filter(i=>i.code==="possible_duplicate_source").length});
+test("ARC-T05 exact normalized duplicate semantics without composite ambiguity",async()=>{
+ const c=await core();
+ const run=async(oldId,oldWorld,id,world,kind)=>{
+   const x=await arcSourceFixture(c,loc(oldId),loc(oldWorld));
+   const input=kind==="original"?x.input:kind==="unknown"?{...arcSourceInput(x,id,world),origin:{kind:"imported",scope:"unverified",source_refs:[],source_identity:{status:"unknown"}}}:arcSourceInput(x,id,world);
+   return arcSourceWarning(await c.prepareRegistration(input,x.inv,x.context));
+ };
+ const cases={same:await run("Ｓynthetic Source","A","synthetic source","B"),different:await run("Source A","World","Source B","World"),collision:await run("b:c","a","c","a:b"),original:await run("Source A","World","","","original"),unknown:await run("Source A","World","","","unknown")};
+ arcWitness("ARC-T05",cases,{same:{result:"PASS",source:1},different:{result:"PASS",source:0},collision:{result:"PASS",source:0},original:{result:"PASS",source:0},unknown:{result:"PASS",source:0}});
+});
+test("ARC-T06 deterministic bounded duplicate work and exact source pins",async()=>{
+ const c=await core(),localized=(p,n)=>Array.from({length:n},(_,i)=>({language:"x-"+p+"-"+i,value:"ARC-"+p.toUpperCase()+"-"+i}));
+ const run=async(n,original)=>{
+   const x=await arcSourceFixture(c,localized("i",n),localized("u",n));
+   const normal=String.prototype.normalize,add=Set.prototype.add;let ids=0,worlds=0,pairs=0;
+   let result;
+   try{
+     String.prototype.normalize=function(...args){const text=String(this);if(text.startsWith("ARC-I-"))ids++;if(text.startsWith("ARC-U-"))worlds++;return normal.apply(this,args)};
+     Set.prototype.add=function(value){if(typeof value==="string"&&value.startsWith("world:arc-"))pairs++;return add.call(this,value)};
+     result=await c.prepareRegistration(original?x.input:arcSourceInput(x,"ARC-I-0","ARC-U-candidate"),x.inv,x.context);
+   }finally{String.prototype.normalize=normal;Set.prototype.add=add}
+   return {result:result.status,source:arcSourceWarning(result).source,ids,worlds,pairs};
+ };
+ const small=await run(8,true),large=await run(16,true),matched=await run(16,false);
+ console.log("WDX_ARC_WORK "+JSON.stringify({small,large,matched}));
+ const x=await setup(c),valid=await c.prepareRegistration(x.input,x.inv,x.context);
+ const invalid=async patch=>{const y=await setup(c);return crResult(await c.prepareRegistration({...y.input,initial_provenance:{...y.input.initial_provenance,...patch}},y.inv,y.context))};
+ const cases={originalSkip:small.ids===0&&small.worlds===0&&small.pairs===0&&large.ids===0&&large.worlds===0&&large.pairs===0,originalPass:small.result==="PASS"&&large.result==="PASS"&&small.source===0&&large.source===0,matched:matched.result==="PASS"&&matched.source===1,linear:matched.ids<=17&&matched.worlds===0&&matched.pairs===0,exact:valid.status==="PASS",wrongDigest:await invalid({sha256:"b".repeat(64)}),wrongRevision:await invalid({revision:2}),wrongType:await invalid({type:"asset"})};
+ arcWitness("ARC-T06",cases,{originalSkip:true,originalPass:true,matched:true,linear:true,exact:true,wrongDigest:"FAIL:registration:missing_ref",wrongRevision:"FAIL:registration:missing_ref",wrongType:"FAIL:registration:shape_source_ref"});
+});

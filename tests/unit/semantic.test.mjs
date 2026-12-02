@@ -154,3 +154,45 @@ test("CR-002-005 lowercase RFC3339 input keeps exact stored bytes",async()=>{
  const cases={shape:crResult(c.validateShape(r)),stored:crResult(result),preserved,invalid:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,bad)],x.context)),early:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,early)],x.context)),uppercase:crResult(await c.validateInventory([...x.pins.slice(0,2),await pin(c,upper)],x.context)),registration:crResult(rr),normalized:rr.status==="PASS"?rr.value.character.created_at:null};
  crWitness("CR-002-005",cases,{shape:"PASS:shape:",stored:"PASS:semantic:",preserved:true,invalid:"FAIL:semantic:timestamp_invalid",early:"FAIL:semantic:timestamp_order",uppercase:"PASS:semantic:",registration:"PASS:registration:",normalized:"2026-01-02T03:04:05.1234Z"});
 });
+
+function arcWitness(id,cases,expected){
+ console.log("WDX_ARC_WITNESS "+JSON.stringify({id,cases}));
+ assert.deepEqual(cases,expected,id+" precise outcomes");
+}
+test("ARC-T01 stable admitted inventory membership pin metadata and bytes",async()=>{
+ const c=await core();
+ const run=async mutate=>{
+   const x=await inventory(c),extra=sample("asset");extra.id=uuid(70);
+   const p=await pin(c,extra),entries=x.pins.map(q=>({...q,bytes:new Uint8Array(q.bytes)}));let calls=0;
+   const result=await c.validateInventory(entries,{...x.context,sha256:async bytes=>{
+     if(++calls===1)mutate(entries,p);return hash(bytes);
+   }});
+   return {result:crResult(result),count:result.status==="PASS"?result.value.entries.length:null,calls};
+ };
+ const cases={
+   appended:await run((a,p)=>a.push(p)),
+   removed:await run(a=>a.pop()),
+   digestChanged:await run(a=>{a[0].sha256="b".repeat(64)}),
+   laterBytes:await run(a=>{a[2].bytes=new Uint8Array(256*1024+1)})
+ };
+ const stable={result:"PASS:semantic:",count:3,calls:3};
+ arcWitness("ARC-T01",cases,{appended:stable,removed:stable,digestChanged:stable,laterBytes:stable});
+});
+test("ARC-T02 stable validation context registry adapter and buffer ownership",async()=>{
+ const c=await core(),a="a".repeat(64),b="b".repeat(64);
+ const x=await inventory(c),ctx={...x.context,expected_context_digest:a,observed_context_digest:a};let calls=0,replaced=0;
+ ctx.sha256=async bytes=>{if(++calls===1){ctx.expected_context_digest=b;ctx.observed_context_digest=b;ctx.sha256=async data=>{replaced++;return hash(data)}}return hash(bytes)};
+ const r=await c.validateInventory(x.pins,ctx);
+ const y=await inventory(c),v=sample("character_revision");v.id=uuid(71);v.payload.character_id=y.chr.id;v.payload.snapshot={M03:{height:{status:"confirmed",basis:[{kind:"owner_statement",statement:"Synthetic"}],value:{value:"1",unit:"example.unit"}}}};
+ const vp=await pin(c,v),units=["example.unit"];let uCalls=0;
+ const unitResult=await c.validateInventory([...y.pins,vp],{...y.context,registered_units:units,sha256:async bytes=>{if(++uCalls===1)units.length=0;return hash(bytes)}});
+ const z=await inventory(c),collectionCtx={...z.context};let zCalls=0;
+ collectionCtx.sha256=async bytes=>{if(++zCalls===1)collectionCtx.collection_id=uuid(99);return hash(bytes)};
+ const collectionResult=await c.validateInventory(z.pins,collectionCtx);
+ const shared=new Uint8Array(new SharedArrayBuffer(x.pins[0].bytes.length));shared.set(x.pins[0].bytes);
+ const sharedResult=await c.validateInventory([{...x.pins[0],bytes:shared},...x.pins.slice(1)],x.context);
+ const detached=new Uint8Array(x.pins[0].bytes);structuredClone(detached.buffer,{transfer:[detached.buffer]});let detachedResult;
+ try{detachedResult=crResult(await c.validateInventory([{...x.pins[0],bytes:detached},...x.pins.slice(1)],x.context))}catch(e){if(!(e instanceof TypeError))throw e;detachedResult="TypeError"}
+ const cases={context:crResult(r),captured:r.status==="PASS"&&r.value.expected_context_digest===a&&r.value.observed_context_digest===a,calls,replaced,units:crResult(unitResult),collection:crResult(collectionResult),collectionCaptured:collectionResult.status==="PASS"&&collectionResult.value.collection_id===z.col.id,shared:crResult(sharedResult),detached:detachedResult};
+ arcWitness("ARC-T02",cases,{context:"PASS:semantic:",captured:true,calls:3,replaced:0,units:"PASS:semantic:",collection:"PASS:semantic:",collectionCaptured:true,shared:"FAIL:semantic:shape_inventory_entry",detached:"FAIL:semantic:shape_inventory_entry"});
+});
