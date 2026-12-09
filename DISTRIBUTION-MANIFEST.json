@@ -4,8 +4,8 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "68f4327b8ace5540642d4cecd9ee11d86f786d590126996f28dcba51a74661c8",
-      "size_bytes": 76874
+      "sha256": "686006ad06b3237c8789967ad2c5c5ba5f501a0d7e8e0f0b1f1c051b27c24b83",
+      "size_bytes": 84459
     },
     {
       "group": "basic",
@@ -34,14 +34,14 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "0a439fc91a69d5153b69a79015d42d1202f4f9e16b639a04f9aa5e302ca944a7",
-      "size_bytes": 30471
+      "sha256": "68258b8632ce9fa57510b8ad46a7b33da9a52ff56aae5c4e0757b607852eae49",
+      "size_bytes": 35008
     },
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "94eb0c8e35f1ff697c77465b8083251ef9d7c763fb8c9da4e9de3b75ea2142c8",
-      "size_bytes": 12831
+      "sha256": "743b45ddaf9ac198189eb582a9932b68ed680efcfd02913dbb4afc0c82557624",
+      "size_bytes": 26591
     },
     {
       "group": "basic",
@@ -76,8 +76,8 @@
     {
       "group": "basic",
       "path": "docs/PRODUCT-SCOPE-LOCK.md",
-      "sha256": "86d0f224af86bcf602f35e399abe733bc0fe52fdd072a596c926326b43208e42",
-      "size_bytes": 4603
+      "sha256": "792548b23500f345e8157f97e6496d1ead1a18a80fb79789ccd5b98bf28f18e0",
+      "size_bytes": 4691
     },
     {
       "group": "basic",
@@ -148,38 +148,38 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "8d6caefee6ff43c4d3c125606ce23e49b78cd3fe17d2ffe1da3bf65910b93a84",
-      "size_bytes": 58238
+      "sha256": "31dd186548d3ca28e42e4025e470b6b3a8d2232a6a2adec0f99b2c4c4f074559",
+      "size_bytes": 88674
     },
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "bd35e26abe59c3748a26501da360dab62e079dc01e4581a066b6b3a673939991",
-      "size_bytes": 60588
+      "sha256": "81cb0c166d593464590e4f70997fa36cc0faea385608ff757970074ad3bba465",
+      "size_bytes": 88025
     },
     {
       "group": "full",
       "path": "tests/test_library.py",
-      "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1",
-      "size_bytes": 157156
+      "sha256": "5c1675fd35ed5fe01a9c289ac441feb913c29a39b39eb527d36db442094446f7",
+      "size_bytes": 175754
     },
     {
       "group": "full",
       "path": "tests/test_modularity_contract.py",
-      "sha256": "48d3d16470e8b7bd3267b9129d8c21e937f57ae0d6401b3c5b833d6eb7e70a1a",
-      "size_bytes": 8514
+      "sha256": "2af16447ad5111f26fb8aaf5dd7d9403085c598a2d15f83b4c3a9afa3c390707",
+      "size_bytes": 9865
     },
     {
       "group": "full",
       "path": "tests/test_one_way_boundary.py",
-      "sha256": "759a63bf07282907b21eac5a0d005e28cd01e8202b475126aeb9df556bcb1868",
-      "size_bytes": 3178
+      "sha256": "b1b1ef6d624806c8ce9f5ab389351afd5946ea15b099a604c7095af96917f51a",
+      "size_bytes": 4429
     },
     {
       "group": "full",
       "path": "tests/test_unicode_index_integrity.py",
-      "sha256": "106d0514cf515420855ae419d9175e68808bb1665a77a860d2ccde1ecd5522bb",
-      "size_bytes": 19610
+      "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667",
+      "size_bytes": 38539
     },
     {
       "group": "full",
@@ -190,14 +190,14 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "6c1d488e8b64f9749fd7a4f6539c03aa3518a5c9cee175e581b42770d8b147d1",
-      "size_bytes": 16244
+      "sha256": "925b92e1c09bc0ed3c3dfc18d435f54b803ac3cc95601d8d6990a454edeb967d",
+      "size_bytes": 20085
     },
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "148175f9ceaf7e2961bbcdd0d3d313dc9270a57db0f71638736f03153d71ee74",
-      "size_bytes": 241820
+      "sha256": "2924f91676eac074ab3d45d7bf3aa03835dc84426213878969516c92bfc24d61",
+      "size_bytes": 259504
     },
     {
       "group": "tools",
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.22"
+  "version": "v0.0.2.32"
 }
